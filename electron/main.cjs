@@ -17,10 +17,11 @@ let win;
 let session = null;
 
 function loadRenderer(w, query) {
-  // L'interface du lecteur (?overlay) est commune aux deux applis
-  const page = query && query.overlay != null ? '' : variant.entry === 'index.html' ? '' : variant.entry;
+  // Interface du lecteur (?overlay) : celle de NOCTA, sauf pour Vesper qui a la sienne
+  const file = query && query.overlay != null ? variant.overlay : variant.entry;
+  const page = file === 'index.html' ? '' : file;
   if (isDev) w.loadURL('http://127.0.0.1:5173/' + page + (query ? '?' + new URLSearchParams(query) : ''));
-  else w.loadFile(path.join(__dirname, '..', 'dist', query && query.overlay != null ? 'index.html' : variant.entry), query ? { query } : undefined);
+  else w.loadFile(path.join(__dirname, '..', 'dist', file), query ? { query } : undefined);
 }
 
 // Mémorise le plein écran entre deux lancements
@@ -38,7 +39,7 @@ function createWindow() {
     height: 900,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: variant.MINI ? '#0a0a0a' : '#000000',
+    backgroundColor: variant.bg,
     show: false,
     icon: fs.existsSync(path.join(__dirname, '..', 'build', variant.icon)) ? path.join(__dirname, '..', 'build', variant.icon) : undefined,
     titleBarStyle: 'hidden',
@@ -319,8 +320,8 @@ app.whenReady().then(async () => {
   );
   createWindow();
   updater.init((st) => { if (win && !win.isDestroyed()) win.webContents.send('update:status', st); });
-  // Télécommande du téléphone : seulement dans NOCTA (NOCTA Mini peut être ouvert en même temps)
-  if (!variant.MINI) remote.init(app.getPath('userData'), {
+  // Télécommande du téléphone : seulement dans NOCTA (les autres applis peuvent être ouvertes en même temps)
+  if (variant.VARIANT === 'nocta') remote.init(app.getPath('userData'), {
     getState: remoteState,
     onMessage: onRemoteMessage,
     onClients: (count, device) => {

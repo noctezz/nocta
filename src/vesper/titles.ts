@@ -222,8 +222,8 @@ const CODES: Record<string, string[]> = {
 
 /** Codes de piste acceptés comme VO pour un titre ([] : n'importe quelle piste) */
 export function voCodes(p: Pick | undefined): string[] {
-  if (!p || !p.lang) return [];
-  return p.lang.split('|').flatMap((l) => CODES[l] || [l]);
+  if (!p || !p[3]) return [];
+  return p[3].split('|').flatMap((l) => CODES[l] || [l]);
 }
 
 const ALL = new Map<string, Pick>([...FILMS, ...SERIES].map((p) => [p[0], p]));

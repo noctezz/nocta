@@ -229,4 +229,6 @@ export interface PlayRequest {
   startAt?: number;
   /** Moteur de lecture : mpv intégré (par défaut) ou lecteur web de secours */
   engine?: 'mpv' | 'web';
+  /** Pistes audio à choisir en priorité (codes de langue, ex. « jpn,ja ») ; sinon selon les réglages */
+  alang?: string;
 }

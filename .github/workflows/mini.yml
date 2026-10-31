@@ -3,7 +3,7 @@ name: Build Windows (NOCTA Mini)
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'android/**', '.github/workflows/android.yml', '.github/workflows/release.yml']
+    paths-ignore: ['README.md', 'android/**', '.github/workflows/android.yml', '.github/workflows/release.yml', 'src/vesper/**', 'vesper.html', 'build/icon-vesper.png', 'build/vesper-builder.cjs', '.github/workflows/vesper.yml', '.github/workflows/vesper-check.yml', 'scripts/check-vesper.mjs']
   workflow_dispatch:
 
 permissions:

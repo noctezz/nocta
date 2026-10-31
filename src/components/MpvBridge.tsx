@@ -41,8 +41,8 @@ export function MpvBridge() {
       subtitleSize: st().settings.subtitleSize,
       ambilight: st().settings.ambilight || 'immersive',
       // VO sous-titrée : la piste originale (souvent anglaise ou japonaise) plutôt que la VF
-      alang: langPrefsFor(r.meta?.id).vo ? 'jpn,ja,kor,ko,eng,en'
-        : st().settings.preferredSubLang === 'eng' ? 'eng,en' : `${st().settings.preferredSubLang},fre,fra,fr,eng,en`,
+      alang: r.alang || (langPrefsFor(r.meta?.id).vo ? 'jpn,ja,kor,ko,eng,en'
+        : st().settings.preferredSubLang === 'eng' ? 'eng,en' : `${st().settings.preferredSubLang},fre,fra,fr,eng,en`),
     });
 
     // Infos annexes envoyées à l'interface du lecteur : sous-titres, épisode suivant

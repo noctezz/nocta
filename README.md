@@ -38,6 +38,22 @@ Sur la TV : flèches pour se déplacer, OK pour choisir, Retour pour revenir. Pe
 ← → reculent ou avancent de 10 s, ↑ ouvre l'audio et les sous-titres. Le lecteur lit les MKV, le HEVC et le son
 DTS, TrueHD et Dolby (décodé par NOCTA si la TV ne sait pas le faire).
 
+## Vesper (appli indépendante, PC)
+
+Une appli à part, sobre et en noir et blanc : **Accueil** avec **Films** et **Séries**, et seulement
+la sélection. Pas de recherche, exprès : on choisit une œuvre, on la regarde, on passe à la suivante.
+
+- **Films** : 100 films tirés du Top 500 Letterboxd. **Séries** : 100 des séries les mieux notées
+  d'IMDb. Aucun titre d'horreur. La liste est dans `src/vesper/titles.ts`, vérifiée à chaque build
+  par `scripts/check-vesper.mjs` (bons identifiants IMDb, pas d'horreur).
+- **Lecture 100 % VO** : la première source dont une piste audio est dans la langue d'origine du
+  titre est lancée, avec les sous-titres français.
+- Ses propres profils, addons (catalogue Stremio dans la roue crantée) et progression : rien n'est
+  partagé avec NOCTA.
+- S'installe à part (`Vesper-Setup.exe`, releases `vesper-v…`) et se met à jour toute seule.
+
+Pour le développement : `NOCTA_VARIANT=vesper npm run dev` (l'interface est dans `src/vesper/`).
+
 ## NOCTA Mini (version minimaliste, PC)
 
 Une deuxième appli, à côté de NOCTA, pour les jours où l'on veut juste choisir un film ou une série :

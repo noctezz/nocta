@@ -1,5 +1,6 @@
 // Vérifie la sélection de Vesper auprès de Cinemeta : chaque identifiant IMDb doit pointer vers la
-// bonne œuvre (même année, à un an près) et aucune ne doit être classée « Horror ».
+// bonne œuvre (même année, à quelques années près pour les films étrangers) et aucune ne doit être
+// classée « Horror ».
 // Lancé à chaque build (GitHub Actions) ; n'empêche pas le build, mais affiche les écarts.
 import { readFileSync } from 'node:fs';
 
@@ -26,7 +27,8 @@ for (const [name, type] of [['FILMS', 'movie'], ['SERIES', 'series']]) {
     const y = parseInt(String(meta.releaseInfo || meta.year || ''), 10);
     const genres = (meta.genres || meta.genre || []).join(', ');
     const line = `${t.id} « ${t.title} » ${t.year} -> Cinemeta « ${meta.name} » ${y || '?'} [${genres}]`;
-    if (!y || Math.abs(y - t.year) > 1) problems.push(`ANNÉE     ${line}`);
+    // Cinemeta donne souvent l'année de sortie américaine des films étrangers (jusqu'à 3 ans plus tard)
+    if (!y || y < t.year - 1 || y > t.year + 3) problems.push(`ANNÉE     ${line}`);
     if (/horror/i.test(genres)) problems.push(`HORREUR   ${line}`);
   }
 }

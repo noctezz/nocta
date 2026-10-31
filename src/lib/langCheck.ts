@@ -19,6 +19,8 @@ export interface LangInfo {
   vo?: boolean;
   /** Langue(s) de la VO, en toutes lettres */
   voLabel?: string;
+  /** Codes de langue de toutes les pistes audio du fichier (en minuscules) */
+  audioLangs?: string[];
   at: number;
 }
 
@@ -43,6 +45,10 @@ type Track = { lang: string; title: string; forced: boolean };
 
 /** Classe une source d'après ses pistes réelles */
 export function classify(audios: Track[], subs: Track[]): Omit<LangInfo, 'at'> {
+  return { ...classifyTracks(audios, subs), audioLangs: audios.map((t) => t.lang.trim().toLowerCase()).filter(Boolean) };
+}
+
+function classifyTracks(audios: Track[], subs: Track[]): Omit<LangInfo, 'at'> {
   // Le titre de piste ne compte que si la langue n'est pas renseignée (certains titres
   // reprennent le nom du torrent, « FRENCH » compris, sur une piste anglaise)
   const isFr = (t: Track) => FR_CODE.test(t.lang) || (UNDEFINED.test(t.lang.trim()) && FR_TITLE.test(t.title));

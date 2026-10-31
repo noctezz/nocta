@@ -26,7 +26,7 @@ function set(next) {
   notify(state);
 }
 
-const parse = (v) => String(v || '').replace(/^(mini-)?v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+const parse = (v) => String(v || '').replace(/^([a-z]+-)?v/, '').split('.').map((n) => parseInt(n, 10) || 0);
 function newer(a, b) {
   const x = parse(a), y = parse(b);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -67,7 +67,7 @@ async function check({ manual } = {}) {
       return state;
     }
     latest = {
-      version: top.r.tag_name.replace(/^(mini-)?v/, ''),
+      version: top.r.tag_name.replace(/^([a-z]+-)?v/, ''),
       url: top.asset.browser_download_url,
       size: top.asset.size,
       page: top.r.html_url,

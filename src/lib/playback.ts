@@ -191,7 +191,7 @@ export async function resolveNextEpisode(
   const src = await resolveStream(desc, { season: next.season, episode: ep });
   return {
     src, title: meta.name, subtitle: episodeTitleOf(next), meta: slimMeta(meta), type: 'series',
-    videoId: next.id, season: next.season, episode: ep, stream: desc, engine: current.engine,
+    videoId: next.id, season: next.season, episode: ep, stream: desc, engine: current.engine, alang: current.alang,
   };
 }
 
