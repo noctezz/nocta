@@ -1,0 +1,18 @@
+name: Vérifier la sélection Vesper
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['src/vesper/titles.ts', 'scripts/check-vesper.mjs', '.github/workflows/vesper-check.yml']
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cent films, cent séries
+        run: node scripts/check-vesper.mjs
