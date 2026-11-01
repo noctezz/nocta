@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useProfile } from '../lib/store';
+import { useProfile, useStore } from '../lib/store';
 import { backdropOf, posterOf } from '../lib/ui';
 import type { MetaPreview, ProgressEntry } from '../lib/types';
 import { genresOf, runtimeOf, SELECTION, seriesProgress, useMeta, type Kind } from './data';
@@ -141,16 +141,21 @@ function Poster({ m, active, onFocus, onHover, onLeave, onOpen }: {
 
 /** « Reprendre » : une seule ligne, discrète */
 function Resume({ entries }: { entries: ProgressEntry[] }) {
+  const removeProgress = useStore((s) => s.removeProgress);
   return (
     <div className="vs-resume">
       <span className="vs-resume-label">Reprendre</span>
       {entries.map((e) => {
         const left = e.duration ? Math.max(1, Math.round((e.duration - e.position) / 60)) : 0;
         return (
-          <button key={e.meta.id} onClick={() => resumeVO(e)}>
-            {e.meta.name}
-            <em>{[e.season ? `S${e.season} É${e.episode}` : '', left ? `${left} min` : ''].filter(Boolean).join(' · ')}</em>
-          </button>
+          <span key={e.meta.id} className="vs-resume-item">
+            <button onClick={() => resumeVO(e)}>
+              {e.meta.name}
+              <em>{[e.season ? `S${e.season} É${e.episode}` : '', left ? `${left} min` : ''].filter(Boolean).join(' · ')}</em>
+            </button>
+            {/* Retirer de « Reprendre » (la progression des épisodes vus est gardée) */}
+            <button className="vs-resume-x" onClick={() => removeProgress(e.meta.id)} aria-label={`Retirer ${e.meta.name} de Reprendre`} title="Retirer de Reprendre">×</button>
+          </span>
         );
       })}
     </div>

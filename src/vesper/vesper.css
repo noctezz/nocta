@@ -103,6 +103,10 @@ html[data-platform='darwin'] .vs-top { padding-left: calc(var(--v-pad) + 64px); 
 .vs-resume button { color: var(--v-dim); transition: color 0.3s; font-size: 13px; letter-spacing: 0.03em; }
 .vs-resume button em { font-style: normal; margin-left: 10px; color: var(--v-faint); font-size: 12px; letter-spacing: 0.08em; }
 .vs-resume button:hover, .kbd-nav .vs-resume button.nav-focus { color: var(--v-ink); }
+.vs-resume-item { display: inline-flex; align-items: baseline; gap: 10px; }
+.vs-resume .vs-resume-x { font-size: 15px; line-height: 1; color: var(--v-faint); opacity: 0.55; transition: opacity 0.3s, color 0.3s; }
+.vs-resume-item:hover .vs-resume-x { opacity: 1; }
+.vs-resume .vs-resume-x:hover, .kbd-nav .vs-resume .vs-resume-x.nav-focus { color: var(--v-ink); opacity: 1; }
 .vs-strip {
   display: flex; gap: 14px; overflow-x: auto; padding: 14px var(--v-pad) 10px; scrollbar-width: none; scroll-padding: 0 30vw;
   mask-image: linear-gradient(90deg, transparent 0, #000 var(--v-pad), #000 calc(100% - var(--v-pad)), transparent 100%);

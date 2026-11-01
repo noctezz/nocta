@@ -27,6 +27,8 @@ for (const [name, type] of [['FILMS', 'movie'], ['SERIES', 'series']]) {
     const y = parseInt(String(meta.releaseInfo || meta.year || ''), 10);
     const genres = (meta.genres || meta.genre || []).join(', ');
     const line = `${t.id} « ${t.title} » ${t.year} -> Cinemeta « ${meta.name} » ${y || '?'} [${genres}]`;
+    // Liste complète (pour relire les noms) : affiche fournie par Cinemeta
+    console.log(`  ${line}  affiche=${meta.poster || '-'}`);
     // Cinemeta donne souvent l'année de sortie américaine des films étrangers (jusqu'à 3 ans plus tard)
     if (!y || y < t.year - 1 || y > t.year + 3) problems.push(`ANNÉE     ${line}`);
     if (/horror/i.test(genres)) problems.push(`HORREUR   ${line}`);
