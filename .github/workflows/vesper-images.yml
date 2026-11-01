@@ -1,0 +1,36 @@
+name: Images Vesper (planche de contrôle)
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/vesper-images.mjs', '.github/workflows/vesper-images.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/vesper-images.mjs
+      - name: Planches
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          cd proof
+          for k in F S; do
+            montage -label '%t' p/$k*.jpg -tile 10x -geometry 100x150+2+2 -pointsize 10 posters-$k.jpg || true
+            montage -label '%t' b/$k*.jpg -tile 10x -geometry 160x90+2+2 -pointsize 10 backdrops-$k.jpg || true
+          done
+          rm -rf p b
+      - name: Publier sur la branche vesper-proof
+        run: |
+          cd proof
+          git init -q && git checkout -q -b vesper-proof
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add . && git commit -qm proof
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vesper-proof
