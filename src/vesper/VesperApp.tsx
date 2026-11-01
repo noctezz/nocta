@@ -14,6 +14,7 @@ import { Home } from './Home';
 import { Detail } from './Detail';
 import { Settings } from './Settings';
 import { initialOf, type Kind } from './data';
+import { VesperIntro } from './Intro';
 
 const KIND_KEY = 'vesper-kind';
 
@@ -26,6 +27,8 @@ export function VesperApp() {
   });
   const [detail, setDetail] = useState<MetaPreview | null>(null);
   const [settings, setSettings] = useState(false);
+  // Ouverture animée au lancement, sur PC seulement (la TV va droit à l'essentiel)
+  const [intro, setIntro] = useState(() => window.nocta?.platform !== 'android');
 
   const setKind = (k: Kind) => {
     setKindState(k);
@@ -94,6 +97,7 @@ export function VesperApp() {
       <Busy />
       {!player && <UpdateNote />}
       <Toasts />
+      {intro && <VesperIntro onDone={() => setIntro(false)} />}
     </div>
   );
 }
