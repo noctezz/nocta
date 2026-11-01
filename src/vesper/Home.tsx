@@ -5,6 +5,7 @@ import { backdropOf, posterOf } from '../lib/ui';
 import type { MetaPreview, ProgressEntry } from '../lib/types';
 import { genresOf, runtimeOf, SELECTION, seriesProgress, useMeta, type Kind } from './data';
 import { playVO, resumeVO } from './play';
+import { imdbPoster } from './posters';
 import { nextUnwatched, episodeTarget } from '../lib/autoplay';
 
 const FOCUS_KEY = 'vesper-focus';
@@ -124,7 +125,9 @@ export function Home({ kind, onOpen }: { kind: Kind; onOpen: (m: MetaPreview) =>
 function Poster({ m, active, onFocus, onHover, onLeave, onOpen }: {
   m: MetaPreview; active: boolean; onFocus: () => void; onHover: () => void; onLeave: () => void; onOpen: () => void;
 }) {
-  const [ok, setOk] = useState(true);
+  // Affiche IMDb d'abord ; metahub en secours, puis le titre seul
+  const [step, setStep] = useState(0);
+  const src = [imdbPoster(m.id), posterOf(m)].filter(Boolean)[step];
   return (
     <button
       className={`vs-poster ${active ? 'is-active' : ''}`}
@@ -134,7 +137,7 @@ function Poster({ m, active, onFocus, onHover, onLeave, onOpen }: {
       onClick={onOpen}
       aria-label={m.name}
     >
-      {ok ? <img src={posterOf(m)} alt="" loading="lazy" decoding="async" onError={() => setOk(false)} /> : <span>{m.name}</span>}
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setStep((n) => n + 1)} /> : <span>{m.name}</span>}
     </button>
   );
 }
