@@ -12,6 +12,7 @@ import './vesper.css';
 import { useStore } from '../lib/store';
 import { MpvOverlay } from '../components/MpvOverlay';
 import { VesperApp } from './VesperApp';
+import { installPreset } from './preset';
 
 if (window.nocta?.platform) document.documentElement.dataset.platform = window.nocta.platform;
 document.documentElement.dataset.season = 'none';
@@ -23,6 +24,9 @@ try {
     localStorage.setItem('vesper-init', '1');
   }
 } catch { /* pas de stockage */ }
+
+// Sur la TV : l'addon de sources est installé tout seul, rien à configurer
+if (window.nocta?.platform === 'android') void installPreset();
 
 const overlay = new URLSearchParams(location.search).has('overlay');
 
