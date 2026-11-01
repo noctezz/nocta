@@ -14,6 +14,8 @@ const csp: Plugin = {
 
 // Version TV (Android) : compilée pour les moteurs web plus anciens des box et TV
 const TV = !!process.env.NOCTA_TV;
+// Vesper pour la TV : seule la page de Vesper (renommée index.html par le workflow)
+const VESPER_TV = !!process.env.VESPER_TV;
 
 export default defineConfig({
   base: './',
@@ -25,6 +27,6 @@ export default defineConfig({
     target: TV ? ['chrome69', 'es2019'] : 'chrome120',
     cssTarget: TV ? 'chrome69' : 'chrome120',
     // PC : trois pages, NOCTA (index.html), NOCTA Mini (mini.html) et Vesper (vesper.html) ; la TV n'a que NOCTA
-    rollupOptions: { input: TV ? 'index.html' : { main: 'index.html', mini: 'mini.html', vesper: 'vesper.html' } },
+    rollupOptions: { input: VESPER_TV ? 'vesper.html' : TV ? 'index.html' : { main: 'index.html', mini: 'mini.html', vesper: 'vesper.html' } },
   },
 });

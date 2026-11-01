@@ -1,0 +1,95 @@
+name: Build Vesper TV
+
+# APK de Vesper pour Android TV (Bbox, TV Sony…), installée à côté de NOCTA TV.
+# Sur une branche de travail : APK en artefact. Sur main : release vesper-tv-v1.0.N (Vesper-TV.apk).
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['README.md', 'src/mini/**', 'mini.html', 'build/icon-mini.png', 'build/mini-builder.cjs', '.github/workflows/mini.yml', '.github/workflows/release.yml', '.github/workflows/android.yml', '.github/workflows/vesper.yml', '.github/workflows/vesper-check.yml', '.github/workflows/vesper-images.yml', 'scripts/**', 'electron/**', 'build/vesper-builder.cjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vesper-tv-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install (sans Electron ni FFmpeg)
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck & build de Vesper
+        env:
+          NOCTA_TV: '1'
+          VESPER_TV: '1'
+        run: |
+          npm run typecheck
+          npm run build
+          mv dist/vesper.html dist/index.html
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Nom et icônes de Vesper
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          RES=android/app/src/main/res
+          sed -i 's#<string name="app_name">NOCTA</string>#<string name="app_name">Vesper</string>#; s#<string name="title_activity_main">NOCTA</string>#<string name="title_activity_main">Vesper</string>#' $RES/values/strings.xml
+          sed -i 's/#0B0B0E/#000000/' $RES/values/ic_launcher_background.xml
+          for f in $RES/mipmap-*/ic_launcher*.png; do
+            size=$(identify -format '%wx%h' "$f")
+            convert build/icon-vesper.png -resize "$size" "$f"
+          done
+          convert -size 320x180 xc:black \( build/icon-vesper.png -resize 150x150 \) -gravity center -composite $RES/drawable-xhdpi/banner.png
+          grep app_name $RES/values/strings.xml
+
+      - name: APK
+        working-directory: android
+        env:
+          APP_ID: app.vesper.tv
+          NOCTA_BUILD: ${{ github.run_number }}
+          NOCTA_VERSION: 1.0.${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../Vesper-TV.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vesper-TV
+          path: Vesper-TV.apk
+
+      - name: Release notes
+        if: github.ref == 'refs/heads/main'
+        run: |
+          {
+            echo "### Vesper pour Android TV"
+            echo
+            git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+          } > RELEASE-VTV.md
+
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vesper-tv-v1.0.${{ github.run_number }}
+          name: Vesper TV v1.0.${{ github.run_number }}
+          body_path: RELEASE-VTV.md
+          files: Vesper-TV.apk
+          make_latest: false

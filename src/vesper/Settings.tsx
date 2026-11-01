@@ -295,13 +295,13 @@ function Preferences() {
           <button className="vs-link" type="submit">Enregistrer</button>
         </form>
       </Row>
-      <Row label="Version" hint={st ? `Vesper ${st.current}` : undefined}>
+      {window.nocta?.update && <Row label="Version" hint={st ? `Vesper ${st.current}` : undefined}>
         {st?.state === 'available'
           ? <button className="vs-link" onClick={() => window.nocta?.update.install()}>Installer la {st.version}</button>
           : st?.state === 'downloading' || st?.state === 'installing'
             ? <span className="vs-quiet">Mise à jour en cours…</span>
             : <button className="vs-link" onClick={async () => { const r = await window.nocta?.update.check(); if (r) setSt(r); }}>{st?.state === 'latest' ? 'À jour · vérifier' : 'Vérifier'}</button>}
-      </Row>
+      </Row>}
     </div>
   );
 }

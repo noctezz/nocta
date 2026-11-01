@@ -1,5 +1,7 @@
 // Vesper : une appli à part entière (profils, addons et progression propres), sobre et en noir et blanc.
 // Ce fichier sert aussi la fenêtre du lecteur (?overlay), habillée en noir et blanc.
+// Sur la TV (Android), le pont avec l'appareil doit exister avant tout le reste
+import '../platform/android';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';

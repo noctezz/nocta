@@ -3,7 +3,7 @@ name: Build Windows (Vesper)
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'android/**', '.github/workflows/android.yml', '.github/workflows/release.yml', '.github/workflows/mini.yml', 'src/mini/**', 'mini.html', 'build/icon-mini.png', 'build/mini-builder.cjs']
+    paths-ignore: ['README.md', 'android/**', '.github/workflows/android.yml', '.github/workflows/release.yml', '.github/workflows/mini.yml', 'src/mini/**', 'mini.html', 'build/icon-mini.png', 'build/mini-builder.cjs', '.github/workflows/vesper-tv.yml', '.github/workflows/vesper-images.yml']
   workflow_dispatch:
 
 permissions:

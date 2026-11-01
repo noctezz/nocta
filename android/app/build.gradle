@@ -4,7 +4,8 @@ android {
     namespace "app.nocta.tv"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.nocta.tv"
+        // Vesper TV : autre identifiant, pour s'installer à côté de NOCTA TV
+        applicationId System.getenv('APP_ID') ?: "app.nocta.tv"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Numéro de version donné par GitHub Actions (le même que la version Windows)

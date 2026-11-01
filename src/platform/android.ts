@@ -221,6 +221,8 @@ function install() {
     const escape = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     // Lecteur, fenêtres par-dessus la fiche (journal, choix d'un film) : comme Échap
     if (st.player || document.querySelector('.log-back, .sg-fix-back')) return escape();
+    // Vesper : réglages, puis fiche, se ferment comme avec Échap
+    if (document.querySelector('.vs-drawer, .vs-detail')) return escape();
     if (st.detail || st.picker) return navigate('back');
     // Page d'une saga ou d'une plateforme : retour à la liste
     if (document.querySelector('.sg-view, .pf-page')) return escape();

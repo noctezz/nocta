@@ -257,3 +257,23 @@ html.vesper .player-btn, html.vesper .player-top, html.vesper .player-bottom { f
 html.vesper .pop { background: rgba(8, 8, 8, 0.96) !important; border: 1px solid var(--v-line); border-radius: 0 !important; }
 html.vesper .pop-col button.is-on::before { color: var(--v-ink); }
 html.vesper .next-card, html.vesper .skip-btn { border-radius: 0 !important; }
+
+/* ---------- Petits écrans en hauteur : la TV (960 × 540 dans l'appli Android) ---------- */
+@media (max-height: 640px) {
+  .vs-top { height: 84px; padding-top: 18px; }
+  .is-tv .vs-top { padding-right: var(--v-pad); }
+  .vs-top .vs-logo { padding-top: 8px; }
+  .vs-nav { gap: 4px; }
+  .vs-nav-home { font-size: 22px !important; }
+  .vs-poster { height: 25vh; }
+  .vs-poster.is-active { transform: translateY(-5px); }
+  .vs-strip { padding-top: 10px; padding-bottom: 6px; }
+  .vs-gallery { padding-bottom: 18px; }
+  .vs-resume { padding-bottom: 8px; }
+  .vs-hero { bottom: calc(25vh + 92px); width: min(560px, 56vw); }
+  .vs-title { font-size: 40px; margin: 8px 0 10px; }
+  .vs-synopsis { margin-top: 10px; font-size: 14px; line-height: 1.6; -webkit-line-clamp: 1; }
+  .vs-actions { margin-top: 18px; }
+  .vs-btn { height: 42px; }
+  .vs-title-xl { font-size: 54px; }
+}
