@@ -12,6 +12,7 @@ const LINKS: { page: Page; label: string }[] = [
   { page: 'home', label: 'Accueil' },
   { page: 'series', label: 'Séries' },
   { page: 'movies', label: 'Films' },
+  { page: 'cesoir', label: 'Ce soir' },
   { page: 'catalogs', label: 'Plateformes' },
   { page: 'sagas', label: 'Sagas' },
   { page: 'timemachine', label: 'Voyage' },
@@ -20,8 +21,8 @@ const LINKS: { page: Page; label: string }[] = [
   { page: 'addons', label: 'Addons' },
 ];
 
-/** Onglets gardés pour le PC : le Voyage (carte animée, trop lourde pour une box) et le Journal */
-const TV_HIDDEN: Page[] = ['timemachine', 'journal'];
+/** Onglets gardés pour le PC : le Voyage (carte animée, trop lourde pour une box), le Journal et Ce soir */
+const TV_HIDDEN: Page[] = ['timemachine', 'journal', 'cesoir'];
 
 export function Navbar() {
   const page = useStore((s) => s.page);

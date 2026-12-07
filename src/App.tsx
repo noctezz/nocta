@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Sagas } from './pages/Sagas';
+import { CeSoir } from './pages/CeSoir';
 import { Journal } from './pages/Journal';
 import { LogModal } from './components/LogModal';
 import { RatePrompt } from './components/RatePrompt';
@@ -166,6 +167,7 @@ export default function App() {
               {page === 'browse' && <CatalogView />}
               {page === 'catalogs' && <Catalogs />}
               {page === 'sagas' && <Sagas />}
+              {page === 'cesoir' && <CeSoir />}
               {page === 'journal' && <Journal />}
               {page === 'timemachine' && <Suspense fallback={null}><TimeMachine /></Suspense>}
             </main>

@@ -1771,3 +1771,19 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 
 /* TV : textes de l'X-Ray sélectionnables à la télécommande (pour les faire défiler) */
 .kbd-nav .xr-fact.nav-focus, .kbd-nav .xr-recap-text p.nav-focus, .kbd-nav .xr-bio p.nav-focus, .kbd-nav .xr-poster.nav-focus { outline: 2px solid rgba(255, 255, 255, 0.85); outline-offset: 4px; border-radius: 10px; box-shadow: none; }
+
+/* ---------- Ce soir : films courts, popcorn et chefs-d'œuvre ---------- */
+.cs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.cs-head .page-title { margin-bottom: 6px; }
+.cs-lead { color: var(--muted); font-size: 16px; }
+.cs-pick { display: inline-flex; align-items: center; gap: 9px; flex: none; }
+.cs-pick:disabled { opacity: 0.4; cursor: default; }
+.cs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cs-len button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 13px; }
+.cs-cat-lead { margin: 16px 0 26px; color: rgba(255, 255, 255, 0.6); font-size: 14.5px; }
+.cs-item { position: relative; }
+.cs-dur {
+  position: absolute; top: 8px; right: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; pointer-events: none;
+  padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
+  background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.12);
+}
