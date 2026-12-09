@@ -8,18 +8,19 @@ import { useStore } from '../lib/store';
 import { errMsg, resolveStream, streamToDesc } from '../lib/playback';
 import { backdropOf, posterOf, useBusy } from '../lib/ui';
 import type { Stream } from '../lib/types';
-import { cachedLang, canCheck, checkLang, discard, fitsVerified, isChecking, onLangResult } from '../lib/langCheck';
+import { cachedLang, canCheck, checkLang, discard, ensureOnlineFrSubs, fitsVerified, isChecking, lacksFrSubs, onLangResult } from '../lib/langCheck';
 import { filterSources } from '../lib/sourcePolicy';
 import { langPrefsFor } from '../lib/langPrefs';
 
 interface Row { stream: Stream; addon: string; key: string }
 
 /** Résultat de la vérification de langue d'une source */
-function LangTag({ stream, want }: { stream: Stream; want: 'vf' | 'vo' | null }) {
+function LangTag({ stream, want, videoId }: { stream: Stream; want: 'vf' | 'vo' | null; videoId?: string }) {
   const info = cachedLang(stream);
   if (info && want === 'vo') {
-    const fits = fitsVerified(info, 'vo');
-    const text = fits === true ? `VO vérifiée${info.voLabel ? ` · ${info.voLabel}` : ''}` : fits === false ? 'VF seule, pas de VO' : info.label;
+    const fits = fitsVerified(info, 'vo', videoId);
+    const text = fits === true ? `VO vérifiée${info.voLabel ? ` · ${info.voLabel}` : ''}`
+      : fits === false ? (lacksFrSubs(info, videoId) ? 'VO sans sous-titres français' : 'VF seule, pas de VO') : info.label;
     return (
       <span className={`tag ${fits === true ? 'tag-lang-ok' : fits === false ? 'tag-lang-bad' : 'tag-dim'}`} title="Langue lue dans le fichier, pas dans le nom du torrent">
         <AudioLines size={11} /> {text}
@@ -73,7 +74,7 @@ export function StreamPicker() {
   const { rows, hidden, relaxed } = useMemo(() => {
     if (!groups) return { rows: [] as Row[], hidden: 0, relaxed: false };
     const all = groups.flatMap((g) => g.streams.map((s, i) => ({ stream: s, addon: g.addon.manifest.name, key: `${g.addon.url}#${i}` })));
-    const f = filterSources(all, picker.meta.id, { showAll });
+    const f = filterSources(all, picker.meta.id, { showAll, videoId: picker.videoId });
     // Même classement que la lecture automatique : la 1re source est celle qu'elle choisirait
     return { rows: rankStreams(f.kept, picker.meta.id), hidden: f.hiddenUhd + f.hiddenLang, relaxed: f.langRelaxed };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,13 +85,15 @@ export function StreamPicker() {
     // Une par une, dans l'ordre, jusqu'à la première confirmée (une seule source ajoutée à TorBox)
     let stop = false;
     const all = groups.flatMap((g) => g.streams.map((stream) => ({ stream })));
-    const ranked = rankStreams(filterSources(all, picker.meta.id).kept, picker.meta.id).map((r) => r.stream);
+    const ranked = rankStreams(filterSources(all, picker.meta.id, { videoId: picker.videoId }).kept, picker.meta.id).map((r) => r.stream);
     (async () => {
+      // VO : sous-titres français en ligne pour cette vidéo ? (sinon, il les faut dans le fichier)
+      if (want === 'vo') await ensureOnlineFrSubs(picker.type, picker.videoId);
       for (const s of ranked.filter(canCheck).slice(0, 8)) {
         if (stop) break;
         const run = checkLang(s);
         setLangVersion((v) => v + 1);
-        const fits = fitsVerified(await run, want);
+        const fits = fitsVerified(await run, want, picker.videoId);
         if (fits === false) discard(s); // mauvaise langue : retirée de TorBox tout de suite
         if (fits === true) return;
       }
@@ -242,7 +245,7 @@ export function StreamPicker() {
                   </div>
                   <div className="stream-title">{lines.slice(0, 2).join(' — ') || r.addon}</div>
                   <div className="stream-tags">
-                    {verify && <LangTag stream={s} want={want} />}
+                    {verify && <LangTag stream={s} want={want} videoId={picker.videoId} />}
                     {isCached && <span className="tag tag-green"><Zap size={11} /> Instantané</span>}
                     {q.tags.map((t) => <span key={t} className="tag">{t}</span>)}
                     {size && <span className="tag">{size}</span>}

@@ -74,6 +74,8 @@ export function MpvOverlay() {
   const [error, setError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const durationRef = useRef(0);
+  durationRef.current = duration;
   const [cacheTime, setCacheTime] = useState(0);
   const [paused, setPaused] = useState(false);
   const [buffering, setBuffering] = useState(false);
@@ -105,6 +107,8 @@ export function MpvOverlay() {
   const learn = useRef<{ from: number; to: number; at: number } | null>(null);
   const learnTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const addedSubs = useRef(new Map<string, true>());
+  /** Sous-titres choisis à la main : le choix automatique ne les remplace plus */
+  const userSubs = useRef(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Ambilight : mode et format de l'image, suivis dès l'ouverture (avant même que la vidéo démarre)
   const [ambi, setAmbi] = useState<'off' | 'bars' | 'immersive'>('off');
@@ -129,6 +133,7 @@ export function MpvOverlay() {
         setNotice(null);
         learn.current = null;
         addedSubs.current.clear();
+        userSubs.current = false;
         if (p.volume != null) setVolume(Math.round(p.volume * 100));
       }),
       bridge().on('player:info', (i: Info) => setInfo((prev) => ({ ...prev, ...i }))),
@@ -244,7 +249,7 @@ export function MpvOverlay() {
   const goNext = () => { setCountdown(null); bridge().next(); };
 
   const selectAudio = (id: number) => { cmd('set_property', 'aid', id); };
-  const selectSub = (id: number | 'no') => { cmd('set_property', 'sid', id); setPanel(null); };
+  const selectSub = (id: number | 'no') => { userSubs.current = true; cmd('set_property', 'sid', id); setPanel(null); };
   // Ambilight : désactivé → bandes noires → immersif
   const AMBI_NEXT = { off: 'bars', bars: 'immersive', immersive: 'off' } as const;
   const AMBI_LABEL = { off: 'Ambilight désactivé', bars: 'Ambilight · dans les bandes noires', immersive: 'Ambilight · immersif' };
@@ -265,43 +270,58 @@ export function MpvOverlay() {
   initRef.current = init;
 
   /**
-   * Sous-titres français d'un addon (OpenSubtitles…) : NOCTA vérifie qu'ils sont bien calés
-   * sur la vidéo et les recale tout seul si besoin (décalage ou dérive).
+   * Sous-titres d'un addon (OpenSubtitles…) choisis à la main : NOCTA vérifie qu'ils sont bien
+   * calés sur la vidéo et les recale tout seul si besoin (décalage ou dérive), sans rien afficher.
    */
   const syncing = useRef(new Set<string>());
   const autoSync = async (s: { url: string; lang: string; addon: string }) => {
     if (!init?.src || !/^(fr|fre|fra)/i.test(s.lang) || syncing.current.has(s.url) || !bridge().subsync) return;
     syncing.current.add(s.url);
     const src = init.src;
-    say('Vérification de la synchro des sous-titres…', 0);
     try {
       const r = await bridge().subsync({ src, url: s.url, duration });
       // Entre-temps, la vidéo ou les sous-titres choisis ont pu changer
       const cur = tracksRef.current.find((t) => t.type === 'sub' && t.selected);
-      if (initRef.current?.src !== src || (cur && cur['external-filename'] !== s.url)) { setNotice(null); return; }
-      if (r.status === 'synced' && r.file) {
-        await cmd('sub-add', r.file, 'select', `${langName(s.lang)} · recalés par NOCTA`, s.lang);
-        const off = r.offset ?? 0;
-        const drift = Math.abs((r.scale ?? 1) - 1) > 0.001;
-        say(`Sous-titres recalés (${off >= 0 ? '+' : ''}${off.toFixed(1).replace('.', ',')} s${drift ? ', vitesse corrigée' : ''})`);
-      } else if (r.status === 'ok') {
-        say('Sous-titres bien synchronisés ✓');
-      } else {
-        setNotice(null);
-      }
-    } catch {
-      setNotice(null);
-    }
+      if (initRef.current?.src !== src || (cur && cur['external-filename'] !== s.url)) return;
+      if (r.status === 'synced' && r.file) await cmd('sub-add', r.file, 'select', `${langName(s.lang)} · ${s.addon}`, s.lang);
+    } catch { /* on garde les sous-titres tels quels */ }
   };
 
   const addExtSub = async (s: { url: string; lang: string; addon: string }) => {
     setPanel(null);
+    userSubs.current = true;
     const existing = tracks.find((t) => t.type === 'sub' && t['external-filename'] === s.url);
     if (existing) return selectSub(existing.id);
     if (addedSubs.current.has(s.url)) return;
     addedSubs.current.set(s.url, true);
     await cmd('sub-add', s.url, 'select', `${langName(s.lang)} · ${s.addon}`, s.lang);
     autoSync(s);
+  };
+
+  /**
+   * VO sans sous-titres français dans le fichier : NOCTA essaie les versions françaises des addons
+   * une par une et n'affiche que la première bien calée (recalée si besoin). Le film démarre tout
+   * de suite ; les sous-titres apparaissent quelques secondes après, déjà synchronisés.
+   */
+  const autoExtSubs = async (cands: { url: string; lang: string; addon: string }[]) => {
+    const src = init?.src;
+    if (!src || !cands.length) return;
+    const show = async (url: string, s: { url: string; lang: string; addon: string }) => {
+      addedSubs.current.set(s.url, true);
+      await cmd('sub-add', url, 'select', `${langName(s.lang)} · ${s.addon}`, s.lang);
+    };
+    const sync = bridge().subsync;
+    if (!sync) return show(cands[0].url, cands[0]);
+    const stale = () => initRef.current?.src !== src || userSubs.current;
+    for (const s of cands.slice(0, 5)) {
+      syncing.current.add(s.url);
+      const r = await sync({ src, url: s.url, duration: durationRef.current }).catch(() => null);
+      if (stale()) return;
+      if (r?.status === 'synced' && r.file) return show(r.file, s);
+      if (r?.status === 'ok') return show(s.url, s);
+    }
+    // Aucune version confirmée : la première, telle quelle, plutôt que rien
+    if (!stale()) await show(cands[0].url, cands[0]);
   };
 
   // ---------- Source illisible ou qui ne répond pas ----------
@@ -349,14 +369,12 @@ export function MpvOverlay() {
     if (internal) {
       a.done = true;
       cmd('set_property', 'sid', internal.id);
-      say('Sous-titres français activés');
       return;
     }
-    const ext = (info.extSubs || []).find((s) => /^(fr|fre|fra)/i.test(s.lang));
-    if (ext) {
+    const ext = (info.extSubs || []).filter((s) => /^(fr|fre|fra)/i.test(s.lang));
+    if (ext.length) {
       a.done = true;
-      addExtSub(ext);
-      say('Sous-titres français activés');
+      autoExtSubs(ext);
       return;
     }
     // Les sous-titres des addons arrivent parfois quelques secondes après : on attend un peu

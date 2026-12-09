@@ -144,6 +144,19 @@ function decide(chunks) {
 
 const cache = new Map();
 
+// Audio déjà écouté pour la vidéo en cours : quand plusieurs fichiers de sous-titres sont essayés
+// l'un après l'autre, chaque passage n'est téléchargé et décodé qu'une fois
+let audioSrc = null;
+const audio = new Map();
+async function audioAt(src, start) {
+  if (audioSrc !== src) { audioSrc = src; audio.clear(); }
+  const key = Math.round(start);
+  if (!audio.has(key)) audio.set(key, decodeChunk(src, start));
+  const pcm = await audio.get(key);
+  if (!pcm) audio.delete(key);
+  return pcm;
+}
+
 /**
  * Vérifie et, si besoin, recale des sous-titres pour une vidéo.
  * Renvoie { status: 'ok' | 'synced' | 'unsure', file?, offset, scale }.
@@ -164,8 +177,9 @@ async function sync({ src, url, duration }) {
     const plain = cues.map((c) => [c.a, Math.max(c.a + 0.5, c.b - Math.min(0.6, 0.25 * (c.b - c.a)))]);
     const chunks = [];
     for (const start of starts) {
-      const pcm = await decodeChunk(src, start);
-      chunks.push(pcm ? await shifts(pcm, start, plain).catch(() => null) : null);
+      const pcm = await audioAt(src, start);
+      // Copie : le calcul s'approprie le tampon, l'original reste pour le fichier suivant
+      chunks.push(pcm ? await shifts(pcm.slice(), start, plain).catch(() => null) : null);
     }
     const fix = decide(chunks);
     if (!fix) return { status: 'unsure' };

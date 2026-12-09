@@ -2,7 +2,7 @@ import { finished } from './journal';
 import { useStore } from './store';
 import { getStreams } from './addons';
 import type { Meta, MetaPreview, PlayRequest, Stream, StreamDesc, Video } from './types';
-import { cachedLang, canCheck, checkLang, discard, fitsVerified } from './langCheck';
+import { cachedLang, canCheck, checkLang, discard, ensureOnlineFrSubs, fitsVerified } from './langCheck';
 import { langPrefsFor } from './langPrefs';
 
 export function errMsg(e: unknown): string {
@@ -156,21 +156,22 @@ async function pickNextStream(meta: Meta, next: Video, current: PlayRequest, onS
   const all = groups.flatMap((g) => g.streams).filter((s) => s.url);
   if (!all.length) return null;
   // Sans 4K / HDR et dans la langue voulue
-  const playable = filterSources(all.map((stream) => ({ stream })), meta.id).kept.map((r) => r.stream);
+  const playable = filterSources(all.map((stream) => ({ stream })), meta.id, { videoId: next.id }).kept.map((r) => r.stream);
 
   const same = group ? playable.find((s) => s.behaviorHints?.bingeGroup === group) : undefined;
   if (same) {
     if (!want) return same;
     onStatus?.(want === 'vf' ? 'Vérification de la VF…' : 'Vérification de la VO…');
+    if (want === 'vo') await ensureOnlineFrSubs('series', next.id);
     const info = canCheck(same) ? await checkLang(same) : cachedLang(same);
     // Même release que l'épisode en cours : gardée sauf si elle n'est clairement pas dans la bonne langue
-    if (fitsVerified(info, want) !== false) return same;
+    if (fitsVerified(info, want, next.id) !== false) return same;
     discard(same);
   }
   if (want) {
     onStatus?.(want === 'vf' ? 'Recherche d\'une source en VF…' : 'Recherche d\'une source en VO…');
     const ranked = rankStreams(playable.map((stream) => ({ stream })), meta.id).map((r) => r.stream);
-    const found = await pickVerified(ranked, want, (t) => onStatus?.(t), { cancelled: false }, { quiet: true });
+    const found = await pickVerified(ranked, want, (t) => onStatus?.(t), { cancelled: false }, { quiet: true, type: 'series', videoId: next.id });
     if (found) return found;
   }
   // Aucune VF confirmée : la meilleure source restante (les fausses VF repérées sont classées derrière)

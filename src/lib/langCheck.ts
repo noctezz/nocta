@@ -5,6 +5,7 @@ import type { Stream } from './types';
 import { cleanup as torboxCleanup, snapshot as torboxSnapshot } from './torbox';
 import { useStore } from './store';
 import { IS_TV } from './tv';
+import { getSubtitles } from './addons';
 
 export type LangStatus = 'fr' | 'nofr' | 'unknown';
 export interface LangInfo {
@@ -168,14 +169,52 @@ export function onLangResult(f: () => void) {
 export function langBonus(s: Stream, mode: 'vf' | 'vo' | null = 'vf'): number {
   const v = cachedLang(s);
   if (!v || !mode) return 0;
-  if (mode === 'vo') return v.vo === true ? 60_000 : v.status === 'fr' && v.vo === false ? -60_000 : 0;
+  // VO : à égalité, celle qui a des sous-titres français intégrés passe devant
+  if (mode === 'vo') return v.vo === true ? (v.frSubs ? 62_000 : 60_000) : v.status === 'fr' && v.vo === false ? -60_000 : 0;
   // VFF avant VFQ (français québécois) à qualité égale
   return v.status === 'fr' ? (v.vfq ? 55_000 : 60_000) : v.status === 'nofr' ? -60_000 : 0;
 }
 
 /** La source vérifiée convient-elle à la langue voulue ? (true / false / null = on ne sait pas) */
-export function fitsVerified(info: LangInfo | null | undefined, mode: 'vf' | 'vo'): boolean | null {
+export function fitsVerified(info: LangInfo | null | undefined, mode: 'vf' | 'vo', videoId?: string): boolean | null {
   if (!info) return null;
   if (mode === 'vf') return info.status === 'fr' ? true : info.status === 'nofr' ? false : null;
-  return info.vo === true ? true : info.status === 'fr' && info.vo === false ? false : null;
+  if (info.status === 'fr' && info.vo === false) return false;
+  if (info.vo !== true) return null;
+  // VO confirmée : il faut aussi des sous-titres français, dans le fichier ou en ligne
+  return !lacksFrSubs(info, videoId);
+}
+
+// ---------- Sous-titres français (VO sur PC) ----------
+// Une source VO n'est retenue que si elle a des sous-titres français : intégrés au fichier, ou
+// proposés par un addon (OpenSubtitles…) pour ce film ou cet épisode. Les sous-titres en ligne
+// dépendent de la vidéo, pas du fichier : une seule recherche par vidéo suffit.
+const onlineFr = new Map<string, boolean>();
+const onlinePending = new Map<string, Promise<boolean | null>>();
+
+/** La règle des sous-titres ne s'applique que sur PC (la TV ne sait pas les recaler) */
+const subsRule = () => window.nocta?.platform !== 'android';
+
+/** VO sans aucun sous-titre français connu (false tant que la recherche en ligne n'a pas répondu) */
+export function lacksFrSubs(info: LangInfo | null | undefined, videoId?: string): boolean {
+  if (!info || !videoId || !subsRule() || info.frSubs) return false;
+  return onlineFr.get(videoId) === false;
+}
+
+/** Cherche une fois par vidéo s'il existe des sous-titres français en ligne */
+export function ensureOnlineFrSubs(type: string, videoId: string): Promise<boolean | null> {
+  if (onlineFr.has(videoId)) return Promise.resolve(onlineFr.get(videoId)!);
+  const cur = onlinePending.get(videoId);
+  if (cur) return cur;
+  const p = getSubtitles(useStore.getState().addons, type, videoId)
+    .then((subs) => {
+      const has = subs.some((s) => /^(fr|fre|fra)/i.test(s.lang));
+      onlineFr.set(videoId, has);
+      listeners.forEach((f) => f());
+      return has;
+    })
+    .catch(() => null)
+    .finally(() => onlinePending.delete(videoId));
+  onlinePending.set(videoId, p);
+  return p;
 }

@@ -2,7 +2,7 @@ import { getMeta, getStreams, streamQuality } from './addons';
 import { nextEpisode, slimMeta, sortedEpisodes, episodeTitleOf } from './playback';
 import { useStore } from './store';
 import type { Meta, MetaPreview, PlayRequest, Settings, Stream, Video } from './types';
-import { canCheck, checkLang, discard, fitsVerified, langBonus, wasDiscarded, type LangInfo } from './langCheck';
+import { canCheck, checkLang, discard, ensureOnlineFrSubs, fitsVerified, langBonus, wasDiscarded, type LangInfo } from './langCheck';
 import { filterSources } from './sourcePolicy';
 import { langPrefsFor } from './langPrefs';
 
@@ -73,10 +73,12 @@ export async function pickVerified(
   want: 'vf' | 'vo',
   onStatus: (text: string) => void,
   signal: { cancelled: boolean },
-  opts: { quiet?: boolean } = {},
+  opts: { quiet?: boolean; type?: string; videoId?: string } = {},
 ): Promise<Stream | null> {
   const candidates = ranked.filter(canCheck).slice(0, 6);
   if (!candidates.length) return null;
+  // VO : sous-titres français en ligne pour cette vidéo ? (sinon, il les faut dans le fichier)
+  if (want === 'vo' && opts.type && opts.videoId) await ensureOnlineFrSubs(opts.type, opts.videoId);
   const deadline = Date.now() + 30000;
   const unsure: Stream[] = [];
   let done = 0;
@@ -92,7 +94,7 @@ export async function pickVerified(
     if (signal.cancelled) return null;
     done++;
     if (info === 'timeout') break;
-    const fits = fitsVerified(info, want);
+    const fits = fitsVerified(info, want, opts.videoId);
     if (fits === true) {
       unsure.forEach(discard);
       return candidates[i];
@@ -119,12 +121,12 @@ export async function pickVerified(
 export async function findAlternative(type: string, videoId: string, metaId: string | undefined, tried: Set<string>, onStatus?: (text: string) => void): Promise<Stream | null> {
   const st = useStore.getState();
   const groups = await getStreams(st.addons, type, videoId).catch(() => []);
-  const rows = filterSources(groups.flatMap((g) => g.streams).filter((s) => s.url && !tried.has(s.url)).map((stream) => ({ stream })), metaId).kept;
+  const rows = filterSources(groups.flatMap((g) => g.streams).filter((s) => s.url && !tried.has(s.url)).map((stream) => ({ stream })), metaId, { videoId }).kept;
   const ranked = rankStreams(rows, metaId).map((r) => r.stream);
   if (!ranked.length) return null;
   const lp = langPrefsFor(metaId);
   if (lp.verify && lp.want) {
-    const found = await pickVerified(ranked, lp.want, (t) => onStatus?.(t), { cancelled: false }, { quiet: true });
+    const found = await pickVerified(ranked, lp.want, (t) => onStatus?.(t), { cancelled: false }, { quiet: true, type, videoId });
     if (found) return found;
   }
   return rankStreams(rows, metaId)[0]?.stream || null;
