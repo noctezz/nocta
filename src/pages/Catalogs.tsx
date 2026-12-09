@@ -73,9 +73,13 @@ function PlatformIndex({ platforms, addons }: { platforms: Platform[]; addons: I
         </div>
       )}
 
-      <div className="pf-index-rows">
-        {platforms.map((p) => <LatestRow key={p.id} p={p} />)}
-      </div>
+      {/* Sur PC, seulement les cartes : le contenu de chaque plateforme s'ouvre en cliquant dessus.
+          La TV garde ses rangées « À l'affiche sur… » (certaines plateformes n'y ont pas de carte) */}
+      {IS_TV && (
+        <div className="pf-index-rows">
+          {platforms.map((p) => <LatestRow key={p.id} p={p} />)}
+        </div>
+      )}
 
       {others.map((addon) => <OtherAddon key={addon.url} addon={addon} />)}
     </motion.div>
