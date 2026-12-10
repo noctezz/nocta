@@ -12,6 +12,7 @@ const transfer = require('./transfer.cjs');
 const updater = require('./updater.cjs');
 const variant = require('./variant.cjs');
 const stills = require('./stills.cjs');
+const { palette } = require('./palette.cjs');
 
 const isDev = !!process.env.NOCTA_DEV;
 let win;
@@ -96,6 +97,8 @@ ipcMain.on('store:load', (e) => { e.returnValue = store.load(); });
 ipcMain.handle('store:save', (_e, data) => store.save(data));
 
 // Requêtes HTTP depuis le process principal (pas de soucis de CORS)
+// Couleurs d'un film (fiche et lecteur aux couleurs de l'affiche)
+ipcMain.handle('media:palette', (_e, url) => palette(url));
 ipcMain.handle('http:json', async (_e, url, opts = {}) => {
   try {
     const res = await fetch(url, {

@@ -9,6 +9,8 @@ import { XRay } from './XRay';
 import { PlancheLayer, useGalleryAvailable } from './PlancheLayer';
 import { PauseScreen } from './PauseScreen';
 import { printGradient, stripes } from '../lib/filmPrint';
+import { filmVars, useFilmColors } from '../lib/filmColors';
+import { backdropOf } from '../lib/ui';
 import { formatTime } from '../lib/playback';
 import { langName } from '../lib/subs';
 import type { MetaPreview } from '../lib/types';
@@ -83,6 +85,8 @@ export function MpvOverlay() {
   const [duration, setDuration] = useState(0);
   const galleryOk = useGalleryAvailable();
   const plancheOk = galleryOk && init?.type === 'movie';
+  // Lecteur aux couleurs du film (NOCTA sur PC ; Vesper reste en noir et blanc)
+  const film = useFilmColors(galleryOk && init?.meta ? backdropOf(init.meta) : undefined);
   // Empreinte du film : la partie lue de la barre prend les couleurs de ce qui a été vu
   const [printBg, setPrintBg] = useState<string | null>(null);
   useEffect(() => {
@@ -566,7 +570,7 @@ export function MpvOverlay() {
   if (!init) return <div className="overlay-root" />;
 
   return (
-    <div className={`overlay-root player ${controls ? '' : 'hide-ui'}`} onMouseMove={poke}>
+    <div className={`overlay-root player ${controls ? '' : 'hide-ui'}`} onMouseMove={poke} style={filmVars(film)}>
       <Ambilight visible={started && !error} mode={ambi} aspect={dims.w / dims.h} />
       <div className="overlay-hit" onClick={() => (panel ? setPanel(null) : togglePlay())} onDoubleClick={toggleFullscreen} />
 

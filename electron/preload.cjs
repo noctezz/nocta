@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('nocta', {
     langs: (src) => ipcRenderer.invoke('media:langs', src),
     capabilities: () => ipcRenderer.invoke('media:capabilities'),
     keyframe: (src, t) => ipcRenderer.invoke('media:keyframe', src, t),
+    palette: (url) => ipcRenderer.invoke('media:palette', url),
   },
   player: {
     available: () => ipcRenderer.invoke('player:available'),

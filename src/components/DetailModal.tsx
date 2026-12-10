@@ -5,6 +5,7 @@ import { getMeta, GENRE_FR } from '../lib/addons';
 import { useLatest } from '../lib/useLatest';
 import { TrailerPreview } from './TrailerPreview';
 import { FilmPrint } from './FilmPrint';
+import { filmVars, useFilmColors } from '../lib/filmColors';
 import { IS_TV } from '../lib/tv';
 import { EpisodeRate, JournalBar, SeasonRate } from './JournalBar';
 import { useProfile, useStore } from '../lib/store';
@@ -76,6 +77,9 @@ export function DetailModal() {
     if (season == null && seasons.length) setSeason(entry?.season ?? upNext?.season ?? seasons[0]);
   }, [seasons, season, entry, upNext]);
 
+  // Fiche aux couleurs du film (PC)
+  const film = useFilmColors(!IS_TV && meta ? backdropOf(meta) : undefined);
+
   if (!meta) return null;
   const inList = !!profile?.myList.some((m) => m.id === meta.id);
   const isSeries = meta.type === 'series' || episodes.length > 0;
@@ -113,7 +117,8 @@ export function DetailModal() {
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
       <motion.div
-        className="detail"
+        className={`detail ${film ? 'has-film-colors' : ''}`}
+        style={filmVars(film)}
         initial={{ opacity: 0, y: 60, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 40, scale: 0.97 }}

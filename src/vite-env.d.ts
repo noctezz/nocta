@@ -39,6 +39,8 @@ interface NoctaUpdateState {
   note?: string;
 }
 
+interface FilmPalette { accent: string; accent2: string; glow: string; hue: number }
+
 interface PlancheEntry {
   id: string; kind?: 'planche' | 'capture'; subtitle?: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean; at: number;
   /** Miniature (data URL) */
@@ -56,6 +58,8 @@ interface NoctaBridge {
     langs: (src: string) => Promise<NoctaTrackLangs>;
     capabilities: () => Promise<{ ffmpeg: boolean; encoders: string[] }>;
     keyframe: (src: string, t: number) => Promise<number>;
+    /** Couleurs d'un film d'après une image (PC) ; null = noir et blanc */
+    palette?: (url: string) => Promise<FilmPalette | null>;
   };
   player: {
     available: () => Promise<boolean>;
