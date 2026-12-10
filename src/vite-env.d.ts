@@ -40,7 +40,7 @@ interface NoctaUpdateState {
 }
 
 interface PlancheEntry {
-  id: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean; at: number;
+  id: string; kind?: 'planche' | 'capture'; subtitle?: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean; at: number;
   /** Miniature (data URL) */
   thumb: string;
 }
@@ -81,6 +81,7 @@ interface NoctaBridge {
     available: () => Promise<boolean>;
     tiles: () => Promise<{ ok: true; tiles: { t: number; url: string }[] } | { ok: false; reason: 'few' | 'none'; have?: number }>;
     save: (p: { dataUrl: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean }) => Promise<{ id: string; file: string }>;
+    capture: (meta: { title: string; subtitle?: string; year?: string }) => Promise<{ id: string; thumb: string }>;
     list: () => Promise<PlancheEntry[]>;
     full: (id: string) => Promise<string>;
     remove: (id: string) => Promise<void>;

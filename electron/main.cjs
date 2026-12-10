@@ -165,6 +165,7 @@ ipcMain.handle('assistant:testKey', (_e, key) => assistant.testKey(key));
 ipcMain.handle('planche:available', () => variant.VARIANT === 'nocta');
 ipcMain.handle('planche:tiles', () => (session && session.req && session.req.videoId ? stills.tiles(session.req.videoId) : { ok: false, reason: 'none' }));
 ipcMain.handle('planche:save', (_e, p) => stills.save(p));
+ipcMain.handle('planche:capture', (_e, meta) => (session ? stills.capture(session, meta || {}) : Promise.reject(new Error('Aucune lecture'))));
 ipcMain.handle('planche:list', () => stills.list());
 ipcMain.handle('planche:full', (_e, id) => stills.full(id));
 ipcMain.handle('planche:remove', (_e, id) => stills.remove(id));

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Download, LayoutGrid, Loader2, Play, X } from 'lucide-react';
+import { Camera, Check, Download, LayoutGrid, Loader2, Play, X } from 'lucide-react';
 import { composePlanche, captionOf, type PlancheInfo } from '../lib/planche';
 import { formatTime } from '../lib/playback';
 
@@ -10,20 +10,24 @@ import { formatTime } from '../lib/playback';
 const api = () => window.nocta?.planches;
 const cmd = (...a: any[]) => window.nocta!.player.cmd(...a);
 
-/** Les planches ne sont proposées que dans NOCTA (pas Mini ni Vesper), et seulement pour les films */
-export function usePlancheAvailable(isMovie: boolean) {
+/** Planches et captures : seulement dans NOCTA (pas Mini ni Vesper) */
+export function useGalleryAvailable() {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     let alive = true;
-    if (!isMovie || !api()) { setOk(false); return; }
-    api()!.available().then((v) => alive && setOk(!!v)).catch(() => {});
+    api()?.available().then((v) => alive && setOk(!!v)).catch(() => {});
     return () => { alive = false; };
-  }, [isMovie]);
+  }, []);
   return ok;
 }
 
 interface Props {
+  /** Captures d'image (films et séries) */
   enabled: boolean;
+  /** Planches (films seulement) */
+  planches: boolean;
+  /** Épisode en cours (légende des captures) */
+  subtitle?: string;
   /** Identifie la vidéo en cours (la proposition de fin n'apparaît qu'une fois par film) */
   videoKey: string;
   info: PlancheInfo;
@@ -35,7 +39,7 @@ interface Props {
 
 type Shown = { url: string; id: string; full: boolean; upTo: number };
 
-export function PlancheLayer({ enabled, videoKey, info, time, duration, paused, eof }: Props) {
+export function PlancheLayer({ enabled, planches, subtitle, videoKey, info, time, duration, paused, eof }: Props) {
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -46,8 +50,27 @@ export function PlancheLayer({ enabled, videoKey, info, time, duration, paused, 
   const latest = useRef({ time, duration, paused, info });
   latest.current = { time, duration, paused, info };
 
+  // ---------- Capture d'image (touche C) ----------
+  const [shot, setShot] = useState<{ n: number; thumb?: string; error?: boolean } | null>(null);
+  const shooting = useRef(false);
+  const capture = async () => {
+    if (shooting.current || shown) return;
+    shooting.current = true;
+    const n = Date.now();
+    setShot({ n });
+    try {
+      const { thumb } = await api()!.capture({ title: info.title, subtitle, year: info.year });
+      setShot((s) => (s?.n === n ? { n, thumb } : s));
+    } catch {
+      setShot((s) => (s?.n === n ? { n, error: true } : s));
+    } finally {
+      shooting.current = false;
+      setTimeout(() => setShot((s) => (s?.n === n ? null : s)), 3500);
+    }
+  };
+
   const make = async (full: boolean) => {
-    if (busy || shown) return;
+    if (!planches || busy || shown) return;
     setOffer(false);
     setBusy(true);
     try {
@@ -89,10 +112,16 @@ export function PlancheLayer({ enabled, videoKey, info, time, duration, paused, 
         return;
       }
       if (shown) { e.stopImmediatePropagation(); return; }
-      if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key === 'p' || e.key === 'P') && planches) {
         e.preventDefault();
         e.stopImmediatePropagation();
         make(false);
+      }
+      if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        capture();
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -101,12 +130,12 @@ export function PlancheLayer({ enabled, videoKey, info, time, duration, paused, 
 
   // Générique de fin : la planche du film entier est proposée (une fois par film)
   useEffect(() => {
-    if (!enabled || offered.current === videoKey || duration < 20 * 60) return;
+    if (!enabled || !planches || offered.current === videoKey || duration < 20 * 60) return;
     if (eof || time / duration >= 0.93) {
       offered.current = videoKey;
       setOffer(true);
     }
-  }, [enabled, videoKey, time, duration, eof]);
+  }, [enabled, planches, videoKey, time, duration, eof]);
   useEffect(() => {
     if (!offer) return;
     const t = setTimeout(() => setOffer(false), 25000);
@@ -116,6 +145,24 @@ export function PlancheLayer({ enabled, videoKey, info, time, duration, paused, 
   if (!enabled) return null;
   return (
     <>
+      {/* Capture : un éclair blanc, puis la miniature en bas à droite */}
+      <AnimatePresence>
+        {shot && (
+          <motion.div key={`f${shot.n}`} className="pl-flash" initial={{ opacity: 0.55 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {shot && (shot.thumb || shot.error) && (
+          <motion.div key={`c${shot.n}`} className="pl-shot" initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10 }}>
+            {shot.thumb && <img src={shot.thumb} alt="" />}
+            <div>
+              <strong>{shot.error ? 'La capture n’a pas pu être faite' : <><Camera size={15} /> Image capturée</>}</strong>
+              {!shot.error && <span>Rangée dans « Mes planches »</span>}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {offer && !shown && (
           <motion.div className="pl-offer" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}>

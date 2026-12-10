@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('nocta', {
     available: () => ipcRenderer.invoke('planche:available'),
     tiles: () => ipcRenderer.invoke('planche:tiles'),
     save: (p) => ipcRenderer.invoke('planche:save', p),
+    capture: (meta) => ipcRenderer.invoke('planche:capture', meta),
     list: () => ipcRenderer.invoke('planche:list'),
     full: (id) => ipcRenderer.invoke('planche:full', id),
     remove: (id) => ipcRenderer.invoke('planche:remove', id),

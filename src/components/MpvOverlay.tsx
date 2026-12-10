@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, Gauge, LayoutGrid, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
+  ArrowLeft, Camera, Gauge, LayoutGrid, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
   RotateCcw, RotateCw, SkipForward, Sun, Volume1, Volume2, VolumeX,
 } from 'lucide-react';
 import { Ambilight } from './Ambilight';
 import { XRay } from './XRay';
-import { PlancheLayer, usePlancheAvailable } from './PlancheLayer';
+import { PlancheLayer, useGalleryAvailable } from './PlancheLayer';
 import { PauseScreen } from './PauseScreen';
 import { formatTime } from '../lib/playback';
 import { langName } from '../lib/subs';
@@ -80,7 +80,8 @@ export function MpvOverlay() {
   const [error, setError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const plancheOk = usePlancheAvailable(init?.type === 'movie');
+  const galleryOk = useGalleryAvailable();
+  const plancheOk = galleryOk && init?.type === 'movie';
   const durationRef = useRef(0);
   durationRef.current = duration;
   const [cacheTime, setCacheTime] = useState(0);
@@ -625,6 +626,7 @@ export function MpvOverlay() {
               speed={speed}
               onPlay={togglePlay}
               onPlanche={plancheOk ? () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' })) : undefined}
+              onCapture={galleryOk ? () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c' })) : undefined}
             />
           )}
           <div className="player-top">
@@ -731,6 +733,11 @@ export function MpvOverlay() {
 
               {info.next && <button className="player-btn" onClick={goNext} title="Épisode suivant (N)"><SkipForward size={30} /></button>}
 
+              {galleryOk && (
+                <button className="player-btn" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c' }))} title="Capturer l'image (C)">
+                  <Camera size={27} />
+                </button>
+              )}
               {plancheOk && (
                 <button className="player-btn" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }))} title="Planche : les plus belles images de ce que tu as vu (P)">
                   <LayoutGrid size={27} />
@@ -846,7 +853,9 @@ export function MpvOverlay() {
       )}
       {init && (
         <PlancheLayer
-          enabled={plancheOk && started && !error}
+          enabled={galleryOk && started && !error}
+          planches={plancheOk}
+          subtitle={init.subtitle}
           videoKey={init.videoId || init.src}
           info={{ title: init.meta?.name || init.title, year: info.credits?.year || init.meta?.releaseInfo?.slice(0, 4), director: info.credits?.director }}
           time={time}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutGrid, Play } from 'lucide-react';
+import { Camera, LayoutGrid, Play } from 'lucide-react';
 
 // Écran de pause « cinéma » : après quelques secondes de pause, l'image s'assombrit doucement et
 // laisse place au titre, au temps restant et à l'heure de fin. Les personnages à l'écran restent
@@ -21,7 +21,7 @@ function endAt(sec: number, speed: number) {
   return `Fin à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-export function PauseScreen({ active, title, subtitle, credits, time, duration, speed, onPlay, onPlanche }: {
+export function PauseScreen({ active, title, subtitle, credits, time, duration, speed, onPlay, onPlanche, onCapture }: {
   /** Pause « calme » : pas de chargement, de menu ouvert ni de fenêtre par-dessus */
   active: boolean;
   title: string;
@@ -33,6 +33,8 @@ export function PauseScreen({ active, title, subtitle, credits, time, duration, 
   onPlay: () => void;
   /** Planche disponible (films) */
   onPlanche?: () => void;
+  /** Capture de l'image en cours */
+  onCapture?: () => void;
 }) {
   const [shown, setShown] = useState(false);
   const [, tick] = useState(0);
@@ -81,6 +83,9 @@ export function PauseScreen({ active, title, subtitle, credits, time, duration, 
               <button className="btn btn-white" onClick={onPlay}><Play size={20} fill="currentColor" /> Reprendre</button>
               {onPlanche && (
                 <button className="btn btn-glass" onClick={onPlanche}><LayoutGrid size={19} /> Créer la planche <kbd>P</kbd></button>
+              )}
+              {onCapture && (
+                <button className="btn btn-glass" onClick={onCapture}><Camera size={19} /> Capturer l’image <kbd>C</kbd></button>
               )}
             </div>
           </motion.div>

@@ -6,12 +6,19 @@ import { formatTime } from '../lib/playback';
 const api = () => window.nocta?.planches;
 
 const dateOf = (at: number) => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const sceneOf = (p: PlancheEntry) => (p.full ? 'Le film entier' : p.upTo ? `Jusqu’à ${formatTime(p.upTo)}` : '');
+const sceneOf = (p: PlancheEntry) => (p.kind === 'capture'
+  ? [p.subtitle, p.upTo != null ? `Capture à ${formatTime(p.upTo)}` : 'Capture'].filter(Boolean).join(' · ')
+  : p.full ? 'Le film entier' : p.upTo ? `Jusqu’à ${formatTime(p.upTo)}` : '');
+type Filter = 'all' | 'planche' | 'capture';
 
 /** « Mes planches » : toutes les planches créées pendant les films */
 export function Planches() {
   const [list, setList] = useState<PlancheEntry[] | null>(null);
   const [open, setOpen] = useState<PlancheEntry | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const kindOf = (p: PlancheEntry) => (p.kind === 'capture' ? 'capture' : 'planche');
+  const shown = (list || []).filter((p) => filter === 'all' || kindOf(p) === filter);
+  const count = (k: Filter) => (list || []).filter((p) => k === 'all' || kindOf(p) === k).length;
 
   const load = () => api()?.list().then(setList).catch(() => setList([]));
   useEffect(() => { load(); }, []);
@@ -20,7 +27,14 @@ export function Planches() {
     <div className="page page-padded pl-page">
       <header className="pl-head">
         <h1 className="page-title">Mes planches</h1>
-        <p>Les plus belles images de tes films. Pendant un film, appuie sur <kbd>P</kbd> pour créer la planche de ce que tu as vu.</p>
+        <p>Les plus belles images de tes films. Pendant la lecture, <kbd>P</kbd> crée la planche de ce que tu as vu, et <kbd>C</kbd> capture l’image en cours.</p>
+        {!!list?.length && (
+          <div className="sg-chips pl-filters">
+            {([['all', 'Tout'], ['planche', 'Planches'], ['capture', 'Captures']] as [Filter, string][]).map(([k, label]) => (
+              <button key={k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>{label} <em>{count(k)}</em></button>
+            ))}
+          </div>
+        )}
       </header>
 
       {list === null ? (
@@ -29,11 +43,11 @@ export function Planches() {
         <div className="empty big">
           <LayoutGrid size={48} />
           <h3>Aucune planche pour l’instant</h3>
-          <p>Pendant un film, appuie sur <strong>P</strong> ou sur le bouton <LayoutGrid size={14} /> du lecteur. À la fin du film, NOCTA te propose aussi la planche du film entier.</p>
+          <p>Pendant un film, appuie sur <strong>P</strong> pour une planche, ou sur <strong>C</strong> pour capturer l’image en cours. À la fin du film, NOCTA te propose aussi la planche du film entier.</p>
         </div>
       ) : (
         <div className="pl-grid">
-          {list.map((p, i) => (
+          {shown.map((p, i) => (
             <motion.button
               key={p.id}
               className="pl-card"

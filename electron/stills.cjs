@@ -204,6 +204,28 @@ function save({ dataUrl, title, year, director, videoId, upTo, full }) {
   return { id, file: path.join(planchesDir(), `${id}.jpg`) };
 }
 
+/**
+ * Capture d'image : l'image en cours, en pleine qualité (sans les sous-titres), rangée dans la même
+ * galerie que les planches.
+ */
+async function capture(session, { title, subtitle, year }) {
+  const id = `${Date.now()}`;
+  fs.mkdirSync(planchesDir(), { recursive: true });
+  const file = path.join(planchesDir(), `${id}.jpg`);
+  await session.send(['set_property', 'screenshot-jpeg-quality', 95]);
+  const r = await session.send(['screenshot-to-file', file, 'video']);
+  if (!r || r.error !== 'success' || !fs.existsSync(file)) throw new Error('Capture impossible');
+  const img = nativeImage.createFromPath(file);
+  if (img.isEmpty()) throw new Error('Capture vide');
+  const thumb = img.resize({ width: 960, quality: 'best' }).toJPEG(85);
+  fs.writeFileSync(path.join(planchesDir(), `${id}-thumb.jpg`), thumb);
+  const t = Math.round(session.last.time || 0);
+  const list = readJson(galleryFile(), []);
+  list.unshift({ id, kind: 'capture', title, subtitle, year, videoId: session.req && session.req.videoId, upTo: t, at: Date.now() });
+  writeJson(galleryFile(), list);
+  return { id, thumb: 'data:image/jpeg;base64,' + thumb.toString('base64') };
+}
+
 function list() {
   return readJson(galleryFile(), []).map((p) => {
     try {
@@ -227,7 +249,8 @@ function remove(id) {
 function exportOne(id) {
   const clean = String(id).replace(/\D/g, '');
   const meta = readJson(galleryFile(), []).find((p) => p.id === clean);
-  const name = `${(meta?.title || 'Planche').replace(/[\\/:*?"<>|]/g, '').slice(0, 80)}${meta?.year ? ` (${meta.year})` : ''} - planche ${clean.slice(-5)}.jpg`;
+  const kind = meta?.kind === 'capture' ? 'capture' : 'planche';
+  const name = `${(meta?.title || 'NOCTA').replace(/[\\/:*?"<>|]/g, '').slice(0, 80)}${meta?.year ? ` (${meta.year})` : ''} - ${kind} ${clean.slice(-5)}.jpg`;
   const out = path.join(app.getPath('pictures'), 'NOCTA', name);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.copyFileSync(path.join(planchesDir(), `${clean}.jpg`), out);
@@ -235,4 +258,4 @@ function exportOne(id) {
   return out;
 }
 
-module.exports = { Recorder, cleanup, tiles, save, list, full, remove, exportOne, pick, analyse };
+module.exports = { Recorder, cleanup, tiles, save, capture, list, full, remove, exportOne, pick, analyse };
