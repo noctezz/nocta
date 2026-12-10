@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, FolderOpen, Maximize2, Minimize2, Pencil, Power, Search, Settings, Smartphone, X } from 'lucide-react';
+import { ChevronDown, FolderOpen, LayoutGrid, Maximize2, Minimize2, Pencil, Power, Search, Settings, Smartphone, X } from 'lucide-react';
 import { useProfile, useStore, type Page } from '../lib/store';
 import { playLocalFile } from '../lib/playback';
 import { Avatar } from './Avatar';
@@ -145,6 +145,11 @@ export function Navbar() {
                 <button onClick={() => { setMenu(false); selectProfile(null); }}>
                   <Pencil size={18} /> Gérer les profils
                 </button>
+                {window.nocta?.planches && !IS_TV && (
+                  <button onClick={() => { setMenu(false); setSearch(''); setPage('planches'); }}>
+                    <LayoutGrid size={18} /> Mes planches
+                  </button>
+                )}
                 <button onClick={() => { setMenu(false); setSearch(''); setPage('settings'); }}>
                   <Settings size={18} /> Paramètres
                 </button>

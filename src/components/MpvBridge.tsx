@@ -63,6 +63,12 @@ export function MpvBridge() {
       if (r.type && r.videoId) {
         getSubtitles(st().addons, r.type, r.videoId).then((extSubs) => { if (alive()) p.info({ extSubs }); }).catch(() => {});
       }
+      // Film : année et réalisateur, pour la légende des planches
+      if (r.type === 'movie' && r.meta) {
+        getMeta(st().addons, 'movie', r.meta.id).then((m) => {
+          if (alive() && m) p.info({ credits: { year: String(m.releaseInfo || '').slice(0, 4) || undefined, director: m.director?.[0] } });
+        }).catch(() => {});
+      }
       if (r.type === 'series' && r.meta) {
         const meta = metaRef.current?.id === r.meta.id ? metaRef.current : await getMeta(st().addons, 'series', r.meta.id).catch(() => null);
         metaRef.current = meta;

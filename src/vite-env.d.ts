@@ -39,6 +39,12 @@ interface NoctaUpdateState {
   note?: string;
 }
 
+interface PlancheEntry {
+  id: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean; at: number;
+  /** Miniature (data URL) */
+  thumb: string;
+}
+
 interface NoctaBridge {
   platform: string;
   store: { load: () => any; save: (data: any) => Promise<boolean> };
@@ -69,6 +75,16 @@ interface NoctaBridge {
     subsync: (job: { src: string; url: string; duration: number }) =>
       Promise<{ status: 'ok' | 'synced' | 'unsure'; file?: string; offset?: number; scale?: number }>;
     on: (channel: string, cb: (data: any) => void) => () => void;
+  };
+  /** Planches de film (PC, NOCTA seulement) */
+  planches?: {
+    available: () => Promise<boolean>;
+    tiles: () => Promise<{ ok: true; tiles: { t: number; url: string }[] } | { ok: false; reason: 'few' | 'none'; have?: number }>;
+    save: (p: { dataUrl: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean }) => Promise<{ id: string; file: string }>;
+    list: () => Promise<PlancheEntry[]>;
+    full: (id: string) => Promise<string>;
+    remove: (id: string) => Promise<void>;
+    export: (id: string) => Promise<string>;
   };
   openVideoDialog: () => Promise<string | null>;
   pathForFile: (file: File) => string;

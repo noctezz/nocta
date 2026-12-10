@@ -1787,3 +1787,51 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
   padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
   background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.12);
 }
+
+/* ---------- Planches de film (lecteur) ---------- */
+.pl-offer {
+  position: fixed; right: 34px; bottom: 150px; z-index: 60; display: flex; align-items: center; gap: 14px; max-width: 460px;
+  padding: 14px 14px 14px 18px; border-radius: 14px; color: #fff;
+  background: rgba(16, 16, 20, 0.88); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.pl-offer > div { display: flex; flex-direction: column; gap: 2px; }
+.pl-offer strong { font-size: 15px; }
+.pl-offer span { font-size: 13px; color: rgba(255, 255, 255, 0.62); white-space: nowrap; }
+.pl-offer-go { margin-left: 8px; padding: 8px 18px; border-radius: 8px; background: #fff; color: #000; font-weight: 700; font-size: 14px; }
+.pl-offer-go:hover { background: rgba(255, 255, 255, 0.82); }
+.pl-offer-x { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: rgba(255, 255, 255, 0.6); }
+.pl-offer-x:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.pl-toast {
+  position: fixed; top: 34px; left: 50%; transform: translateX(-50%); z-index: 61; display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #fff;
+  background: rgba(16, 16, 20, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pl-view {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  padding: 4vh 4vw; background: rgba(4, 4, 6, 0.94); backdrop-filter: blur(10px);
+}
+.pl-view img { max-width: 100%; max-height: 78vh; border-radius: 6px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.pl-view-bar { display: flex; align-items: center; gap: 14px; width: min(100%, 1100px); }
+.pl-view-text { flex: 1; display: flex; flex-direction: column; gap: 3px; color: #fff; }
+.pl-view-text strong { font-size: 17px; }
+.pl-view-text span { font-size: 13.5px; color: rgba(255, 255, 255, 0.55); }
+.pl-view-bar .btn { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; padding: 11px 20px; }
+.pl-view-bar .btn:disabled { opacity: 0.75; cursor: default; }
+
+/* ---------- Mes planches (galerie) ---------- */
+.pl-head { margin-bottom: 28px; }
+.pl-head .page-title { margin-bottom: 8px; }
+.pl-head p { color: var(--muted); font-size: 15.5px; }
+.pl-head kbd, .pl-page .empty kbd { padding: 1px 7px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 13px; font-family: inherit; }
+.pl-loading { display: grid; place-items: center; padding: 80px 0; color: var(--muted); }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 30px 22px; }
+.pl-card { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.pl-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #111; transition: transform 0.35s, box-shadow 0.35s; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.pl-card:hover img, .pl-card:focus-visible img { transform: translateY(-4px) scale(1.015); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.pl-card-text { display: flex; flex-direction: column; gap: 3px; }
+.pl-card-text strong { font-size: 16px; }
+.pl-card-text em { font-style: normal; font-weight: 500; color: var(--muted); }
+.pl-card-text small { font-size: 13px; color: var(--muted); }
+.pl-view-app { z-index: 300; }
+.pl-del { padding: 11px 14px !important; }

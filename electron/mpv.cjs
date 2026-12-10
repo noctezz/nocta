@@ -262,6 +262,7 @@ class MpvSession {
     await this.send(['set_property', 'start', req.startAt && req.startAt > 5 ? String(Math.max(0, req.startAt - 3)) : 'none']);
     await this.send(['loadfile', req.src, 'replace']);
     this.sendOverlay('player:init', this.req);
+    if (this.recorder) this.recorder.start(this.req);
   }
 
   syncBounds() {
@@ -290,6 +291,7 @@ class MpvSession {
   stop(error) {
     if (this.closed) return;
     this.closed = true;
+    if (this.recorder) this.recorder.stop();
     for (const ev of ['move', 'resize', 'maximize', 'unmaximize', 'restore', 'enter-full-screen', 'leave-full-screen']) {
       this.main.removeListener(ev, this.onSync);
     }

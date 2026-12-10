@@ -36,6 +36,16 @@ contextBridge.exposeInMainWorld('nocta', {
       return () => ipcRenderer.removeListener(channel, fn);
     },
   },
+  // Planches de film (images de ce qui a été vu) et galerie « Mes planches »
+  planches: {
+    available: () => ipcRenderer.invoke('planche:available'),
+    tiles: () => ipcRenderer.invoke('planche:tiles'),
+    save: (p) => ipcRenderer.invoke('planche:save', p),
+    list: () => ipcRenderer.invoke('planche:list'),
+    full: (id) => ipcRenderer.invoke('planche:full', id),
+    remove: (id) => ipcRenderer.invoke('planche:remove', id),
+    export: (id) => ipcRenderer.invoke('planche:export', id),
+  },
   openVideoDialog: () => ipcRenderer.invoke('dialog:openVideo'),
   pathForFile: (file) => webUtils.getPathForFile(file),
   openLogs: () => ipcRenderer.invoke('app:openLogs'),

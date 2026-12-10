@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, Gauge, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
+  ArrowLeft, Gauge, LayoutGrid, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
   RotateCcw, RotateCw, SkipForward, Sun, Volume1, Volume2, VolumeX,
 } from 'lucide-react';
 import { Ambilight } from './Ambilight';
 import { XRay } from './XRay';
+import { PlancheLayer, usePlancheAvailable } from './PlancheLayer';
 import { formatTime } from '../lib/playback';
 import { langName } from '../lib/subs';
 import type { MetaPreview } from '../lib/types';
@@ -19,6 +20,8 @@ interface InitPayload {
   title: string;
   subtitle?: string;
   meta?: MetaPreview;
+  type?: string;
+  videoId?: string;
   volume?: number;
 }
 
@@ -54,6 +57,8 @@ interface Info {
   xrayOnPause?: boolean;
   /** Générique mémorisé pour la série */
   intro?: { start: number; end: number } | null;
+  /** Film : année et réalisateur (légende des planches) */
+  credits?: { year?: string; director?: string };
 }
 
 interface Segment { kind: 'intro' | 'recap'; start: number; end: number }
@@ -74,6 +79,7 @@ export function MpvOverlay() {
   const [error, setError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const plancheOk = usePlancheAvailable(init?.type === 'movie');
   const durationRef = useRef(0);
   durationRef.current = duration;
   const [cacheTime, setCacheTime] = useState(0);
@@ -711,6 +717,12 @@ export function MpvOverlay() {
 
               {info.next && <button className="player-btn" onClick={goNext} title="Épisode suivant (N)"><SkipForward size={30} /></button>}
 
+              {plancheOk && (
+                <button className="player-btn" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }))} title="Planche : les plus belles images de ce que tu as vu (P)">
+                  <LayoutGrid size={27} />
+                </button>
+              )}
+
               <button className="player-btn xr-btn" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }))} title="X-Ray : qui est à l'écran (X)">
                 X-Ray
               </button>
@@ -816,6 +828,17 @@ export function MpvOverlay() {
           // Sur la TV, pas d'X-Ray automatique à la pause : la télécommande reste au lecteur
           autoOnPause={!TV && info.xrayOnPause !== false}
           started={started && !error}
+        />
+      )}
+      {init && (
+        <PlancheLayer
+          enabled={plancheOk && started && !error}
+          videoKey={init.videoId || init.src}
+          info={{ title: init.meta?.name || init.title, year: info.credits?.year || init.meta?.releaseInfo?.slice(0, 4), director: info.credits?.director }}
+          time={time}
+          duration={duration}
+          paused={paused}
+          eof={eof}
         />
       )}
     </div>

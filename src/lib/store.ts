@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { CINEMETA_FALLBACK, CINEMETA_URL, OPENSUBTITLES_URL } from './addons';
 import type { Avatar, InstalledAddon, Meta, MetaPreview, PlayRequest, Profile, ProgressEntry, Settings, IntroMark, LangMode } from './types';
 
-export type Page = 'home' | 'series' | 'movies' | 'mylist' | 'search' | 'addons' | 'settings' | 'browse' | 'catalogs' | 'timemachine' | 'sagas' | 'journal' | 'cesoir';
+export type Page = 'home' | 'series' | 'movies' | 'mylist' | 'search' | 'addons' | 'settings' | 'browse' | 'catalogs' | 'timemachine' | 'sagas' | 'journal' | 'cesoir' | 'planches';
 
 /** Une catégorie complète à parcourir (« Tout voir ») */
 export interface BrowseDef {

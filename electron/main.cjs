@@ -11,6 +11,7 @@ const remote = require('./remote.cjs');
 const transfer = require('./transfer.cjs');
 const updater = require('./updater.cjs');
 const variant = require('./variant.cjs');
+const stills = require('./stills.cjs');
 
 const isDev = !!process.env.NOCTA_DEV;
 let win;
@@ -128,6 +129,8 @@ ipcMain.handle('player:open', async (_e, req) => {
   s.onStopped = () => { if (session === s) session = null; };
   try {
     await s.start(req);
+    // Planches de film (NOCTA) : les images du film sont gardées pendant la lecture
+    if (variant.VARIANT === 'nocta') { s.recorder = new stills.Recorder(s); s.recorder.start(req); }
     return { ok: true };
   } catch (err) {
     s.silent = true;
@@ -158,6 +161,14 @@ ipcMain.handle('intro:has', (_e, seriesId, videoId) => intro.hasFp(seriesId, vid
 // IA de l'X-Ray (services gratuits, clés de l'utilisateur)
 ipcMain.handle('assistant:create', (_e, req) => assistant.create(req));
 ipcMain.handle('assistant:testKey', (_e, key) => assistant.testKey(key));
+// Planches de film : 9 images de ce qui a été vu, et la galerie « Mes planches »
+ipcMain.handle('planche:available', () => variant.VARIANT === 'nocta');
+ipcMain.handle('planche:tiles', () => (session && session.req && session.req.videoId ? stills.tiles(session.req.videoId) : { ok: false, reason: 'none' }));
+ipcMain.handle('planche:save', (_e, p) => stills.save(p));
+ipcMain.handle('planche:list', () => stills.list());
+ipcMain.handle('planche:full', (_e, id) => stills.full(id));
+ipcMain.handle('planche:remove', (_e, id) => stills.remove(id));
+ipcMain.handle('planche:export', (_e, id) => stills.exportOne(id));
 // Recalage automatique des sous-titres
 ipcMain.handle('player:subsync', (_e, job) => subsync.sync(job));
 ipcMain.handle('player:fullscreen', () => { win.setFullScreen(!win.isFullScreen()); return !win.isFullScreen(); });
@@ -295,6 +306,8 @@ ipcMain.handle('win:setFullscreen', (_e, v) => { win.setFullScreen(!!v); return 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 app.whenReady().then(async () => {
+  // Images des planches : seulement celles des films les plus récents
+  setTimeout(() => stills.cleanup(), 20000);
   await media.start();
   // Aucune permission sensible (ni micro ni caméra)
   const allow = (p) => p === 'clipboard-sanitized-write' || p === 'fullscreen';
