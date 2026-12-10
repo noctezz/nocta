@@ -8,6 +8,7 @@ import { Ambilight } from './Ambilight';
 import { XRay } from './XRay';
 import { PlancheLayer, useGalleryAvailable } from './PlancheLayer';
 import { PauseScreen } from './PauseScreen';
+import { printGradient, stripes } from '../lib/filmPrint';
 import { formatTime } from '../lib/playback';
 import { langName } from '../lib/subs';
 import type { MetaPreview } from '../lib/types';
@@ -82,6 +83,18 @@ export function MpvOverlay() {
   const [duration, setDuration] = useState(0);
   const galleryOk = useGalleryAvailable();
   const plancheOk = galleryOk && init?.type === 'movie';
+  // Empreinte du film : la partie lue de la barre prend les couleurs de ce qui a été vu
+  const [printBg, setPrintBg] = useState<string | null>(null);
+  useEffect(() => {
+    setPrintBg(null);
+    if (!plancheOk || !started || !init?.videoId) return;
+    const id = init.videoId;
+    const load = () => window.nocta?.planches?.print(id)
+      .then((d) => setPrintBg(d ? printGradient(stripes(d, 300), 'rgba(255, 255, 255, 0.55)') : null)).catch(() => {});
+    load();
+    const t = setInterval(load, 60000);
+    return () => clearInterval(t);
+  }, [plancheOk, started, init?.videoId]);
   const durationRef = useRef(0);
   durationRef.current = duration;
   const [cacheTime, setCacheTime] = useState(0);
@@ -702,7 +715,10 @@ export function MpvOverlay() {
               >
                 <div className="seek-track">
                   <div className="seek-buf" style={{ width: `${bufPct}%` }} />
-                  <div className="seek-fill" style={{ width: `${pct}%` }} />
+                  <div
+                    className={`seek-fill ${printBg ? 'has-print' : ''}`}
+                    style={{ width: `${pct}%`, ...(printBg && pct > 0 ? { backgroundImage: printBg, backgroundSize: `${(100 / pct) * 100}% 100%` } : {}) }}
+                  />
                 </div>
                 <div className="seek-knob" style={{ left: `${pct}%` }} />
                 {hoverX && <div className="seek-tip" style={{ left: `${hoverX.x}%` }}>{formatTime(hoverX.t)}</div>}

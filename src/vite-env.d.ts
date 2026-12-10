@@ -83,6 +83,8 @@ interface NoctaBridge {
     save: (p: { dataUrl: string; title: string; year?: string; director?: string; videoId?: string; upTo?: number; full?: boolean }) => Promise<{ id: string; file: string }>;
     capture: (meta: { title: string; subtitle?: string; year?: string }) => Promise<{ id: string; thumb: string }>;
     list: () => Promise<PlancheEntry[]>;
+    /** Empreinte du film : [moment (s), r, g, b] de chaque image vue */
+    print: (videoId?: string) => Promise<{ duration: number; colors: [number, number, number, number][] } | null>;
     full: (id: string) => Promise<string>;
     remove: (id: string) => Promise<void>;
     export: (id: string) => Promise<string>;

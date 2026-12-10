@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld('nocta', {
     save: (p) => ipcRenderer.invoke('planche:save', p),
     capture: (meta) => ipcRenderer.invoke('planche:capture', meta),
     list: () => ipcRenderer.invoke('planche:list'),
+    print: (videoId) => ipcRenderer.invoke('planche:print', videoId),
     full: (id) => ipcRenderer.invoke('planche:full', id),
     remove: (id) => ipcRenderer.invoke('planche:remove', id),
     export: (id) => ipcRenderer.invoke('planche:export', id),

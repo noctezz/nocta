@@ -1865,3 +1865,11 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .pl-shot > div { display: flex; flex-direction: column; gap: 3px; }
 .pl-shot strong { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; }
 .pl-shot span { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+
+/* ---------- Empreinte du film ---------- */
+.fp { margin-top: 26px; }
+.fp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.fp-title { font-size: 12px; font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
+.fp-note { font-size: 13px; color: var(--muted); }
+.fp-band { height: 54px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 30px rgba(0, 0, 0, 0.35); }
+.seek-fill.has-print { background-repeat: no-repeat; box-shadow: 0 0 10px rgba(255, 255, 255, 0.12); }

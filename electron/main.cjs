@@ -167,6 +167,10 @@ ipcMain.handle('planche:tiles', () => (session && session.req && session.req.vid
 ipcMain.handle('planche:save', (_e, p) => stills.save(p));
 ipcMain.handle('planche:capture', (_e, meta) => (session ? stills.capture(session, meta || {}) : Promise.reject(new Error('Aucune lecture'))));
 ipcMain.handle('planche:list', () => stills.list());
+ipcMain.handle('planche:print', (_e, videoId) => {
+  const id = videoId || (session && session.req && session.req.videoId);
+  return id ? stills.print(id) : null;
+});
 ipcMain.handle('planche:full', (_e, id) => stills.full(id));
 ipcMain.handle('planche:remove', (_e, id) => stills.remove(id));
 ipcMain.handle('planche:export', (_e, id) => stills.exportOne(id));

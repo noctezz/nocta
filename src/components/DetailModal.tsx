@@ -4,6 +4,7 @@ import { Check, CheckCheck, CircleCheck, Circle, ListVideo, Play, Plus, X } from
 import { getMeta, GENRE_FR } from '../lib/addons';
 import { useLatest } from '../lib/useLatest';
 import { TrailerPreview } from './TrailerPreview';
+import { FilmPrint } from './FilmPrint';
 import { IS_TV } from '../lib/tv';
 import { EpisodeRate, JournalBar, SeasonRate } from './JournalBar';
 import { useProfile, useStore } from '../lib/store';
@@ -186,6 +187,7 @@ export function DetailModal() {
             {meta.description
               ? <p className="detail-desc">{meta.description}</p>
               : loading && <div className="skeleton-text" />}
+            {!isSeries && !IS_TV && <FilmPrint id={meta.id} />}
           </div>
           <div className="detail-side">
             {meta.cast && meta.cast.length > 0 && <p><span>Distribution :</span> {meta.cast.slice(0, 5).join(', ')}</p>}

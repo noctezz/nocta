@@ -43,6 +43,9 @@ function analyse(img) {
     rg += a; rg2 += a * a; yb += c; yb2 += c * c;
   }
   const mean = sum / n;
+  let rs = 0, gs = 0, bs = 0;
+  for (let i = 0; i < n; i++) { bs += bmp[i * 4]; gs += bmp[i * 4 + 1]; rs += bmp[i * 4 + 2]; }
+  const rgb = [Math.round(rs / n), Math.round(gs / n), Math.round(bs / n)];
   let v = 0;
   for (let i = 0; i < n; i++) v += (luma[i] - mean) ** 2;
   const contrast = Math.sqrt(v / n);
@@ -72,7 +75,7 @@ function analyse(img) {
   const extreme = Math.max(0, darkRatio - 0.6) + Math.max(0, brightRatio - 0.4);
   const score = rejected ? -1
     : 0.4 * Math.min(1, Math.log10(1 + sharp * 400) / 1.2) + 0.35 * color + 0.25 * Math.min(1, contrast / 0.28) - 0.3 * extreme;
-  return { score: Math.round(score * 1000) / 1000, sig };
+  return { score: Math.round(score * 1000) / 1000, sig, rgb };
 }
 
 const sigDistance = (a, b) => {
@@ -125,8 +128,15 @@ class Recorder {
       const img = nativeImage.createFromPath(tmp);
       fs.rmSync(tmp, { force: true });
       if (img.isEmpty()) return;
-      const { score, sig } = analyse(img);
-      if (score < 0) return;
+      const { score, sig, rgb } = analyse(img);
+      // Empreinte du film : la couleur moyenne de chaque image vue (sombres comprises)
+      const colors = this.index.colors || (this.index.colors = []);
+      const tt = Math.round(t);
+      const at = colors.findIndex((c) => Math.abs(c[0] - tt) < 6);
+      if (at >= 0) colors[at] = [tt, ...rgb]; else colors.push([tt, ...rgb]);
+      colors.sort((a, b) => a[0] - b[0]);
+      if (this.session.last.duration) this.index.duration = Math.round(this.session.last.duration);
+      if (score < 0) { writeJson(this.indexFile, this.index); return; }
       const bucket = Math.floor(t / BUCKET);
       const items = this.index.items;
       const prev = items.find((x) => x.bucket === bucket);
@@ -226,6 +236,13 @@ async function capture(session, { title, subtitle, year }) {
   return { id, thumb: 'data:image/jpeg;base64,' + thumb.toString('base64') };
 }
 
+/** Empreinte du film : couleurs de ce qui a été vu, avec leur moment, et la durée du film */
+function print(videoId) {
+  const index = readJson(path.join(root(), safe(videoId), 'index.json'), null);
+  if (!index || !index.colors || index.colors.length < 10) return null;
+  return { duration: index.duration || 0, colors: index.colors };
+}
+
 function list() {
   return readJson(galleryFile(), []).map((p) => {
     try {
@@ -258,4 +275,4 @@ function exportOne(id) {
   return out;
 }
 
-module.exports = { Recorder, cleanup, tiles, save, capture, list, full, remove, exportOne, pick, analyse };
+module.exports = { Recorder, cleanup, tiles, save, capture, print, list, full, remove, exportOne, pick, analyse };
