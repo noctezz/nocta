@@ -36,6 +36,9 @@ export function MpvBridge() {
       title: r.title,
       subtitle: r.subtitle,
       meta: r.meta,
+      // Film ou épisode, et son identifiant : planches, empreinte et proposition de fin en ont besoin
+      type: r.type,
+      videoId: r.videoId,
       startAt: r.startAt,
       volume: st().settings.volume,
       subtitleSize: st().settings.subtitleSize,
