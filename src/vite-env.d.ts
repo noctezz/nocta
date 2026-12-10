@@ -73,6 +73,10 @@ interface NoctaBridge {
     intro: (mark: { start: number; end: number } | null) => Promise<void>;
     fullscreen: () => Promise<boolean>;
     minimize: () => Promise<void>;
+    /** Mini-lecteur flottant (PC) */
+    pip?: (on: boolean) => Promise<boolean>;
+    pipMove?: (dx: number, dy: number) => Promise<void>;
+    pipSize?: () => Promise<void>;
     remoteState: (st: { skip: 'intro' | 'recap' | null }) => Promise<void>;
     action: (name: 'failed' | 'retry' | 'pickOther' | 'xray', data?: unknown) => Promise<void>;
     ambilight: (mode: 'off' | 'bars' | 'immersive') => Promise<void>;

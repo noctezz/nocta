@@ -1888,3 +1888,25 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .detail.has-film-colors .lang-switch button.is-on { background: var(--accent); color: #fff; }
 .detail.has-film-colors .round:hover { border-color: var(--accent-2); }
 .detail.has-film-colors .fp-title, .detail.has-film-colors .detail-side span { color: var(--accent-2); }
+
+/* ---------- Mini-lecteur flottant ---------- */
+.pip { position: absolute; inset: 0; z-index: 40; }
+.pip-hit { position: absolute; inset: 0; cursor: grab; }
+.pip-hit:active { cursor: grabbing; }
+.pip-top, .pip-play, .pip-bar { opacity: 0; transition: opacity 0.25s; }
+.pip:hover .pip-top, .pip:hover .pip-play, .pip:hover .pip-bar, .player.is-pip .pip-play.is-paused { opacity: 1; }
+.pip-top {
+  position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; gap: 4px; padding: 8px 8px 22px 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent); pointer-events: none;
+}
+.pip-top button { pointer-events: auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: #fff; }
+.pip-top button:hover { background: rgba(255, 255, 255, 0.16); }
+.pip-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
+.pip-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.pip-play:hover { background: rgba(0, 0, 0, 0.7); }
+.pip-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.2); pointer-events: none; }
+.pip-bar > div { height: 100%; background: var(--accent); }
+.player.is-pip .xr-strip, .player.is-pip .player-notice { display: none; }

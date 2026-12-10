@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, Camera, Gauge, LayoutGrid, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
+  ArrowLeft, Camera, Gauge, LayoutGrid, PictureInPicture2, Loader2, Maximize, MessageSquareText, Minimize, Minus, Pause, Play,
   RotateCcw, RotateCw, SkipForward, Sun, Volume1, Volume2, VolumeX,
 } from 'lucide-react';
 import { Ambilight } from './Ambilight';
 import { XRay } from './XRay';
 import { PlancheLayer, useGalleryAvailable } from './PlancheLayer';
 import { PauseScreen } from './PauseScreen';
+import { PipControls } from './PipControls';
 import { printGradient, stripes } from '../lib/filmPrint';
 import { filmVars, useFilmColors } from '../lib/filmColors';
 import { backdropOf } from '../lib/ui';
@@ -117,6 +118,11 @@ export function MpvOverlay() {
   const [bar, setBar] = useState(false);
   const [panel, setPanel] = useState<'tracks' | 'speed' | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  // Mini-lecteur flottant (PC)
+  const [pip, setPip] = useState(false);
+  const canPip = !TV && !!bridge().pip;
+  useEffect(() => bridge().on('player:pip', (v: boolean) => setPip(!!v)), []);
+  const togglePip = () => { setPanel(null); bridge().pip?.(!pip).then((v) => setPip(!!v)); };
   const [flash, setFlash] = useState<{ n: number; icon: 'play' | 'pause' | 'fwd' | 'back' } | null>(null);
   const [scrub, setScrub] = useState<number | null>(null);
   const [hoverX, setHoverX] = useState<{ x: number; t: number } | null>(null);
@@ -522,8 +528,10 @@ export function MpvOverlay() {
         case 'l': case 'L': cycleAmbi(); break;
         case 'n': case 'N': if (info.next) goNext(); break;
         case 's': case 'S': if (activeSeg) skipSegment(activeSeg); break;
+        case 'i': case 'I': if (canPip) togglePip(); break;
         case 'Escape':
-          if (panel) setPanel(null);
+          if (pip) togglePip();
+          else if (panel) setPanel(null);
           else if (fullscreen) toggleFullscreen();
           else close();
           break;
@@ -570,9 +578,20 @@ export function MpvOverlay() {
   if (!init) return <div className="overlay-root" />;
 
   return (
-    <div className={`overlay-root player ${controls ? '' : 'hide-ui'}`} onMouseMove={poke} style={filmVars(film)}>
+    <div className={`overlay-root player ${controls ? '' : 'hide-ui'} ${pip ? 'is-pip' : ''}`} onMouseMove={poke} style={filmVars(film)}>
       <Ambilight visible={started && !error} mode={ambi} aspect={dims.w / dims.h} />
-      <div className="overlay-hit" onClick={() => (panel ? setPanel(null) : togglePlay())} onDoubleClick={toggleFullscreen} />
+      {pip ? (
+        <PipControls
+          paused={paused}
+          pct={duration ? (time / duration) * 100 : 0}
+          title={init.title}
+          onPlay={togglePlay}
+          onExpand={togglePip}
+          onClose={close}
+        />
+      ) : (
+        <div className="overlay-hit" onClick={() => (panel ? setPanel(null) : togglePlay())} onDoubleClick={toggleFullscreen} />
+      )}
 
       <AnimatePresence>
         {showLoading && (
@@ -630,7 +649,7 @@ export function MpvOverlay() {
         </div>
       )}
 
-      {started && (
+      {started && !pip && (
         <>
           {!TV && (
             <PauseScreen
@@ -849,6 +868,12 @@ export function MpvOverlay() {
                 </AnimatePresence>
               </div>
 
+              {canPip && (
+                <button className="player-btn" onClick={togglePip} title="Mini-lecteur flottant (I)">
+                  <PictureInPicture2 size={28} />
+                </button>
+              )}
+
               <button className="player-btn" onClick={toggleFullscreen} aria-label="Plein écran">
                 {fullscreen ? <Minimize size={30} /> : <Maximize size={30} />}
               </button>
@@ -867,13 +892,13 @@ export function MpvOverlay() {
           title={init.title}
           subtitle={init.subtitle}
           // Sur la TV, pas d'X-Ray automatique à la pause : la télécommande reste au lecteur
-          autoOnPause={!TV && info.xrayOnPause !== false}
+          autoOnPause={!TV && !pip && info.xrayOnPause !== false}
           started={started && !error}
         />
       )}
       {init && (
         <PlancheLayer
-          enabled={galleryOk && started && !error}
+          enabled={galleryOk && started && !error && !pip}
           planches={plancheOk}
           subtitle={init.subtitle}
           videoKey={init.videoId || init.src}

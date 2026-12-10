@@ -2,7 +2,7 @@
 // native sans contenu web, et l'interface NOCTA s'affiche par-dessus dans une
 // fenêtre transparente. mpv décode tout lui-même (MKV, HEVC, DTS, PGS…),
 // avec une synchro image/son parfaite et le décodage matériel.
-const { BaseWindow, BrowserWindow, app } = require('electron');
+const { BaseWindow, BrowserWindow, app, screen } = require('electron');
 const { spawn, spawnSync } = require('node:child_process');
 const net = require('node:net');
 const fs = require('node:fs');
@@ -104,7 +104,13 @@ class MpvSession {
     if (!this.prevFullscreen && process.platform !== 'darwin') this.main.setFullScreen(true);
     setTimeout(this.onSync, 450);
     // L'interface au premier plan passe au-dessus de la barre des tâches tant qu'elle a le focus
-    const onTop = (v) => { if (!this.closed && !this.overlay.isDestroyed()) this.overlay.setAlwaysOnTop(v && this.main.isFullScreen(), 'screen-saver'); };
+    const onTop = (v) => {
+      if (this.closed || this.overlay.isDestroyed()) return;
+      // Mini-lecteur : toujours au-dessus des autres fenêtres, même sans le focus
+      if (this.pip) this.overlay.setAlwaysOnTop(true, 'floating');
+      else this.overlay.setAlwaysOnTop(v && this.main.isFullScreen(), 'screen-saver');
+    };
+    this.onTop = onTop;
     this.overlay.on('focus', () => onTop(true));
     this.overlay.on('blur', () => onTop(false));
     onTop(true);
@@ -280,6 +286,78 @@ class MpvSession {
     }, 350);
   }
 
+  // ---------- Mini-lecteur flottant ----------
+  /** Taille du mini-lecteur : petit, moyen, grand (largeur en part de l'écran) */
+  pipRect(step, anchor) {
+    const wa = screen.getDisplayMatching(anchor || this.main.getBounds()).workArea;
+    const w = Math.round(Math.min([360, 520, 760][step], wa.width * [0.25, 0.34, 0.5][step]));
+    const h = Math.round((w * 9) / 16);
+    return { wa, w, h };
+  }
+
+  async setPip(on) {
+    if (this.closed || !!on === !!this.pip) return !!this.pip;
+    const main = this.main;
+    if (on) {
+      this.pipPrev = { full: main.isFullScreen(), max: main.isMaximized(), bounds: main.getNormalBounds(), min: main.getMinimumSize() };
+      if (main.isFullScreen()) {
+        await new Promise((resolve) => { main.once('leave-full-screen', resolve); main.setFullScreen(false); setTimeout(resolve, 900); });
+      }
+      if (main.isMaximized()) main.unmaximize();
+      this.pip = true;
+      this.pipStep = this.pipStep ?? 1;
+      const { wa, w, h } = this.pipRect(this.pipStep);
+      main.setMinimumSize(200, 112);
+      main.setBounds({ x: wa.x + wa.width - w - 24, y: wa.y + wa.height - h - 24, width: w, height: h });
+      main.setAlwaysOnTop(true, 'floating');
+      if (this.host && !this.host.isDestroyed()) this.host.setAlwaysOnTop(true, 'floating');
+      this.onTop(true);
+    } else {
+      this.pip = false;
+      this.restorePip(true);
+    }
+    this.syncBounds();
+    this.sendOverlay('player:pip', !!this.pip);
+    return !!this.pip;
+  }
+
+  /** Retour à la taille d'avant (et au plein écran si on lit en plein écran) */
+  restorePip(fullscreen) {
+    const main = this.main;
+    const prev = this.pipPrev;
+    if (!prev || main.isDestroyed()) return;
+    this.pipPrev = null;
+    main.setAlwaysOnTop(false);
+    if (this.host && !this.host.isDestroyed()) this.host.setAlwaysOnTop(false);
+    main.setMinimumSize(prev.min[0] || 960, prev.min[1] || 600);
+    main.setBounds(prev.bounds);
+    if (prev.max) main.maximize();
+    if (fullscreen && prev.full) main.setFullScreen(true);
+    if (this.onTop) this.onTop(true);
+  }
+
+  /** Déplacement du mini-lecteur (glissé depuis la vidéo) */
+  movePip(dx, dy) {
+    if (!this.pip) return;
+    const b = this.main.getBounds();
+    this.main.setPosition(Math.round(b.x + dx), Math.round(b.y + dy));
+  }
+
+  /** Taille suivante, en gardant le coin le plus proche du bord de l'écran */
+  resizePip() {
+    if (!this.pip) return;
+    this.pipStep = ((this.pipStep ?? 1) + 1) % 3;
+    const b = this.main.getBounds();
+    const { wa, w, h } = this.pipRect(this.pipStep, b);
+    const right = b.x + b.width / 2 > wa.x + wa.width / 2;
+    const bottom = b.y + b.height / 2 > wa.y + wa.height / 2;
+    const x = right ? b.x + b.width - w : b.x;
+    const y = bottom ? b.y + b.height - h : b.y;
+    this.main.setBounds({
+      x: Math.max(wa.x, Math.min(x, wa.x + wa.width - w)), y: Math.max(wa.y, Math.min(y, wa.y + wa.height - h)), width: w, height: h,
+    });
+  }
+
   sendOverlay(ch, data) {
     if (this.overlay && !this.overlay.isDestroyed()) this.overlay.webContents.send(ch, data);
   }
@@ -292,6 +370,8 @@ class MpvSession {
     if (this.closed) return;
     this.closed = true;
     if (this.recorder) this.recorder.stop();
+    // Mini-lecteur : NOCTA retrouve sa taille d'avant
+    if (this.pip) { this.pip = false; this.restorePip(!!this.prevFullscreen); }
     for (const ev of ['move', 'resize', 'maximize', 'unmaximize', 'restore', 'enter-full-screen', 'leave-full-screen']) {
       this.main.removeListener(ev, this.onSync);
     }

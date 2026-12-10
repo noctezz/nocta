@@ -179,8 +179,16 @@ ipcMain.handle('planche:remove', (_e, id) => stills.remove(id));
 ipcMain.handle('planche:export', (_e, id) => stills.exportOne(id));
 // Recalage automatique des sous-titres
 ipcMain.handle('player:subsync', (_e, job) => subsync.sync(job));
-ipcMain.handle('player:fullscreen', () => { win.setFullScreen(!win.isFullScreen()); return !win.isFullScreen(); });
+ipcMain.handle('player:fullscreen', async () => {
+  if (session && session.pip) await session.setPip(false);
+  win.setFullScreen(!win.isFullScreen());
+  return !win.isFullScreen();
+});
 ipcMain.handle('player:minimize', () => win.minimize());
+// Mini-lecteur flottant : la fenêtre du lecteur se réduit dans un coin, toujours au-dessus
+ipcMain.handle('player:pip', (_e, on) => (session ? session.setPip(!!on) : false));
+ipcMain.handle('player:pipMove', (_e, dx, dy) => session && session.movePip(dx, dy));
+ipcMain.handle('player:pipSize', () => session && session.resizePip());
 // Boutons « Passer l'intro » / « Épisode suivant » visibles : relayés à la télécommande
 ipcMain.handle('player:remote', (_e, st) => { if (session) session.remote = st; });
 
