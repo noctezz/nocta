@@ -1835,3 +1835,22 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .pl-card-text small { font-size: 13px; color: var(--muted); }
 .pl-view-app { z-index: 300; }
 .pl-del { padding: 11px 14px !important; }
+
+/* ---------- Écran de pause cinéma ---------- */
+.ps {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.55) 38%, rgba(0, 0, 0, 0.2) 75%, rgba(0, 0, 0, 0.12) 100%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0%, transparent 45%);
+}
+.ps-body { position: absolute; left: 6vw; bottom: max(250px, 28vh); max-width: min(760px, 52vw); pointer-events: auto; color: #fff; }
+.ps-kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.ps-kicker::before { content: ''; width: 28px; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.ps-title { margin: 16px 0 10px; font-size: clamp(40px, 4.6vw, 84px); font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+.ps-sub { font-size: clamp(16px, 1.3vw, 21px); color: rgba(255, 255, 255, 0.72); letter-spacing: 0.04em; }
+.ps-time { display: flex; align-items: center; gap: 14px; margin-top: 26px; font-size: clamp(16px, 1.25vw, 20px); color: rgba(255, 255, 255, 0.78); }
+.ps-time i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+.ps-time strong { color: #fff; font-weight: 700; }
+.ps-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.ps-actions .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; font-size: 17px; }
+.ps-actions kbd { font: inherit; font-size: 12px; padding: 1px 7px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.75); }

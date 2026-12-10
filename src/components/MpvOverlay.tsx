@@ -7,6 +7,7 @@ import {
 import { Ambilight } from './Ambilight';
 import { XRay } from './XRay';
 import { PlancheLayer, usePlancheAvailable } from './PlancheLayer';
+import { PauseScreen } from './PauseScreen';
 import { formatTime } from '../lib/playback';
 import { langName } from '../lib/subs';
 import type { MetaPreview } from '../lib/types';
@@ -613,6 +614,19 @@ export function MpvOverlay() {
 
       {started && (
         <>
+          {!TV && (
+            <PauseScreen
+              active={paused && !error && !buffering && !seeking && !panel && !eof}
+              title={init?.meta?.name || init?.title || ''}
+              subtitle={init?.subtitle}
+              credits={[info.credits?.year || init?.meta?.releaseInfo?.slice(0, 4), info.credits?.director].filter(Boolean).join('  ·  ')}
+              time={time}
+              duration={duration}
+              speed={speed}
+              onPlay={togglePlay}
+              onPlanche={plancheOk ? () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' })) : undefined}
+            />
+          )}
           <div className="player-top">
             <button className="player-btn" onClick={close} aria-label="Retour"><ArrowLeft size={34} /></button>
             <div className="win-btns">
