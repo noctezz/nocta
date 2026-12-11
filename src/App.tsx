@@ -7,6 +7,7 @@ import { LogModal } from './components/LogModal';
 import { RatePrompt } from './components/RatePrompt';
 import { JournalUndo } from './components/JournalUndo';
 // La Machine à remonter le temps (three.js, lourde) n'est chargée qu'à l'ouverture
+const CinemaIntro = lazy(() => import('./components/CinemaIntro').then((m) => ({ default: m.CinemaIntro })));
 const TimeMachine = lazy(() => import('./pages/TimeMachine').then((m) => ({ default: m.TimeMachine })));
 import { AnimatePresence, motion } from 'framer-motion';
 import { Intro } from './components/Intro';
@@ -79,8 +80,9 @@ function BusyOverlay() {
 }
 
 export default function App() {
-  // Sur la TV, pas d'intro animée : l'appli s'ouvre tout de suite
-  const [intro, setIntro] = useState(!IS_TV);
+  // Sur la TV, pas d'intro animée : l'appli s'ouvre tout de suite. Sur PC : classique, cinéma ou aucune
+  const introStyle = IS_TV ? 'none' : useStore.getState().settings.introStyle || 'classic';
+  const [intro, setIntro] = useState(introStyle !== 'none');
   const activeProfileId = useStore((s) => s.activeProfileId);
   const page = useStore((s) => s.page);
   const detail = useStore((s) => s.detail);
@@ -151,7 +153,9 @@ export default function App() {
     <>
       <AnimatePresence mode="wait">
         {intro ? (
-          <Intro key="intro" onDone={endIntro} />
+          introStyle === 'cinema'
+            ? <Suspense key="intro" fallback={<div className="ci" />}><CinemaIntro onDone={endIntro} /></Suspense>
+            : <Intro key="intro" onDone={endIntro} />
         ) : !activeProfileId ? (
           <ProfileGate key="gate" />
         ) : (

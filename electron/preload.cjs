@@ -40,6 +40,13 @@ contextBridge.exposeInMainWorld('nocta', {
       return () => ipcRenderer.removeListener(channel, fn);
     },
   },
+  // Morceau de l'intro cinéma
+  introTrack: {
+    pick: () => ipcRenderer.invoke('introTrack:pick'),
+    info: () => ipcRenderer.invoke('introTrack:info'),
+    get: () => ipcRenderer.invoke('introTrack:get'),
+    clear: () => ipcRenderer.invoke('introTrack:clear'),
+  },
   // Planches de film (images de ce qui a été vu) et galerie « Mes planches »
   planches: {
     available: () => ipcRenderer.invoke('planche:available'),

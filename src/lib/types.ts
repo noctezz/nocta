@@ -174,6 +174,10 @@ export interface IntroMark { start: number; end: number }
 
 export interface Settings {
   introSound: boolean;
+  /** Intro au lancement (PC) : classique (rubans), cinéma (« La nuit tombe ») ou aucune */
+  introStyle?: 'classic' | 'cinema' | 'none';
+  /** Intro cinéma : le morceau choisi commence à ce moment (secondes) */
+  introTrackOffset?: number;
   encoder: string;
   autoplayNext: boolean;
   volume: number;

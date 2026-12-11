@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useStore } from '../lib/store';
 import { playIntroSound } from '../lib/sound';
 import { RemotePanel } from '../components/RemotePanel';
@@ -21,6 +22,87 @@ const THEMES: { id: 'auto' | 'off' | 'halloween' | 'christmas'; label: string; h
   { id: 'christmas', label: 'Noël', hint: 'Toute l\'année', icon: '🎄' },
   { id: 'off', label: 'Désactivé', hint: 'Le NOCTA classique', icon: '🌙' },
 ];
+
+const CinemaIntro = lazy(() => import('../components/CinemaIntro').then((m) => ({ default: m.CinemaIntro })));
+
+const INTROS: { id: 'classic' | 'cinema' | 'none'; label: string; hint: string; icon: string }[] = [
+  { id: 'classic', label: 'Classique', hint: 'Le logo et ses rubans lumineux · 3 s', icon: '✨' },
+  { id: 'cinema', label: 'La nuit tombe', hint: 'L’intro cinéma, en 3D et en musique · 20 s', icon: '🌙' },
+  { id: 'none', label: 'Aucune', hint: 'NOCTA s’ouvre directement', icon: '⏭️' },
+];
+
+/** Intro au lancement : classique, cinéma (avec le morceau de ton choix) ou aucune */
+function IntroSettings() {
+  const settings = useStore((s) => s.settings);
+  const update = useStore((s) => s.updateSettings);
+  const style = settings.introStyle || 'classic';
+  const [track, setTrack] = useState<{ name: string } | null>(null);
+  const [preview, setPreview] = useState(false);
+  const api = window.nocta?.introTrack;
+  useEffect(() => { api?.info().then(setTrack).catch(() => {}); }, [api]);
+
+  return (
+    <>
+      <div className="setting setting-col">
+        <div>
+          <strong>Intro au lancement</strong>
+          <span>Ce que tu vois en ouvrant NOCTA.</span>
+        </div>
+        <div className="theme-grid">
+          {INTROS.map((t) => (
+            <button key={t.id} className={`theme-card ${style === t.id ? 'is-on' : ''}`} onClick={() => update({ introStyle: t.id })}>
+              <span className="theme-icon">{t.icon}</span>
+              <strong>{t.label}</strong>
+              <small>{t.hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      {style === 'classic' && (
+        <label className="setting">
+          <div>
+            <strong>Son d'intro</strong>
+            <span>Le « ta-doum » au lancement de l'app.</span>
+          </div>
+          <button className="btn-outline" onClick={() => playIntroSound()}>Écouter</button>
+          <input type="checkbox" className="switch" checked={settings.introSound} onChange={(e) => update({ introSound: e.target.checked })} />
+        </label>
+      )}
+      {style === 'cinema' && api && (
+        <>
+          <div className="setting">
+            <div>
+              <strong>Musique de l'intro</strong>
+              <span>{track ? `${track.name} · gardée sur ton PC` : 'Bande-son NOCTA (par défaut). Choisis un morceau sur ton PC, par exemple Nightcall.'}</span>
+            </div>
+            {track && <button className="btn-outline" onClick={() => api.clear().then(() => setTrack(null))}>Retirer</button>}
+            <button className="btn-outline" onClick={() => api.pick().then(setTrack).catch(() => {})}>{track ? 'Changer' : 'Choisir'}</button>
+          </div>
+          {track && (
+            <label className="setting">
+              <div>
+                <strong>Le morceau commence à</strong>
+                <span>{(settings.introTrackOffset || 0).toFixed(1).replace('.', ',')} s · 0 pour Nightcall. Pour un autre morceau, règle-le pour que le moment fort tombe à 10,8 s de l'intro.</span>
+              </div>
+              <input type="range" min={0} max={120} step={0.1} value={settings.introTrackOffset || 0} onChange={(e) => update({ introTrackOffset: Number(e.target.value) })} />
+            </label>
+          )}
+          <div className="setting">
+            <div>
+              <strong>Aperçu</strong>
+              <span>Voir l'intro maintenant. Un clic ou une touche pour la passer.</span>
+            </div>
+            <button className="btn-outline" onClick={() => setPreview(true)}>Voir l'intro</button>
+          </div>
+        </>
+      )}
+      {preview && createPortal(
+        <Suspense fallback={<div className="ci" />}><CinemaIntro onDone={() => setPreview(false)} /></Suspense>,
+        document.body,
+      )}
+    </>
+  );
+}
 
 /** Nettoyage TorBox des sources ouvertes pour vérifier la VF */
 function TorboxCleanup() {
@@ -229,14 +311,16 @@ export function Settings() {
               checked={settings.autoplayTrailers !== false}
               onChange={(v) => update({ autoplayTrailers: v })}
             />
-            <label className="setting">
-              <div>
-                <strong>Son d'intro</strong>
-                <span>Le « ta-doum » au lancement de l'app.</span>
-              </div>
-              <button className="btn-outline" onClick={() => playIntroSound()}>Écouter</button>
-              <input type="checkbox" className="switch" checked={settings.introSound} onChange={(e) => update({ introSound: e.target.checked })} />
-            </label>
+            {window.nocta?.platform !== 'android' ? <IntroSettings /> : (
+              <label className="setting">
+                <div>
+                  <strong>Son d'intro</strong>
+                  <span>Le « ta-doum » au lancement de l'app.</span>
+                </div>
+                <button className="btn-outline" onClick={() => playIntroSound()}>Écouter</button>
+                <input type="checkbox" className="switch" checked={settings.introSound} onChange={(e) => update({ introSound: e.target.checked })} />
+              </label>
+            )}
             <label className="setting">
               <div>
                 <strong>Taille des sous-titres</strong>

@@ -97,6 +97,43 @@ ipcMain.on('store:load', (e) => { e.returnValue = store.load(); });
 ipcMain.handle('store:save', (_e, data) => store.save(data));
 
 // Requêtes HTTP depuis le process principal (pas de soucis de CORS)
+// ---------- Morceau de l'intro cinéma (« La nuit tombe ») ----------
+// Le fichier choisi est copié chez NOCTA (il ne quitte jamais le PC).
+const trackInfoFile = () => path.join(app.getPath('userData'), 'intro-track.json');
+const readTrackInfo = () => { try { return JSON.parse(fs.readFileSync(trackInfoFile(), 'utf8')); } catch { return null; } };
+ipcMain.handle('introTrack:pick', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Choisir le son de l\'intro',
+    properties: ['openFile'],
+    filters: [{ name: 'Audio', extensions: ['mp3', 'm4a', 'aac', 'ogg', 'opus', 'wav', 'flac', 'webm'] }],
+  });
+  if (r.canceled || !r.filePaths[0]) return readTrackInfo();
+  const src = r.filePaths[0];
+  const ext = path.extname(src).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.mp3';
+  const old = readTrackInfo();
+  if (old && old.file) fs.rmSync(path.join(app.getPath('userData'), old.file), { force: true });
+  const file = `intro-track${ext}`;
+  fs.copyFileSync(src, path.join(app.getPath('userData'), file));
+  const info = { name: path.basename(src, path.extname(src)), file };
+  fs.writeFileSync(trackInfoFile(), JSON.stringify(info));
+  return info;
+});
+ipcMain.handle('introTrack:info', () => readTrackInfo());
+ipcMain.handle('introTrack:get', () => {
+  const info = readTrackInfo();
+  if (!info) return null;
+  try {
+    const buf = fs.readFileSync(path.join(app.getPath('userData'), info.file));
+    const mime = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav', '.flac': 'audio/flac', '.webm': 'audio/webm' }[path.extname(info.file)] || 'audio/mpeg';
+    return { name: info.name, mime, data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) };
+  } catch { return null; }
+});
+ipcMain.handle('introTrack:clear', () => {
+  const info = readTrackInfo();
+  if (info && info.file) fs.rmSync(path.join(app.getPath('userData'), info.file), { force: true });
+  fs.rmSync(trackInfoFile(), { force: true });
+  return null;
+});
 // Couleurs d'un film (fiche et lecteur aux couleurs de l'affiche)
 ipcMain.handle('media:palette', (_e, url) => palette(url));
 ipcMain.handle('http:json', async (_e, url, opts = {}) => {

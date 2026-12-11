@@ -84,6 +84,13 @@ interface NoctaBridge {
       Promise<{ status: 'ok' | 'synced' | 'unsure'; file?: string; offset?: number; scale?: number }>;
     on: (channel: string, cb: (data: any) => void) => () => void;
   };
+  /** Morceau de l'intro cinéma (PC) */
+  introTrack?: {
+    pick: () => Promise<{ name: string } | null>;
+    info: () => Promise<{ name: string } | null>;
+    get: () => Promise<{ name: string; mime: string; data: ArrayBuffer } | null>;
+    clear: () => Promise<null>;
+  };
   /** Planches de film (PC, NOCTA seulement) */
   planches?: {
     available: () => Promise<boolean>;
