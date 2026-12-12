@@ -1,14 +1,7 @@
 // Bande-son de secours de « La nuit tombe » (quand aucun morceau n'a été choisi), synthétisée en
-// direct : une nappe qui s'ouvre, une montée, un silence, puis un impact et un battement à 91 BPM.
-// Mêmes repères que Nightcall, pour que l'image reste calée.
+// direct : un impact sur l'apparition de la lune, une nappe et un battement à 91 BPM.
+// L'horloge renvoie le temps « du morceau » (l'intro commence à T.start, sur le beat).
 import { T } from './nightIntro';
-
-function noiseBuffer(ctx: AudioContext, seconds: number) {
-  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
-  const d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  return b;
-}
 
 function reverbBuffer(ctx: AudioContext, seconds: number) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -24,7 +17,8 @@ function reverbBuffer(ctx: AudioContext, seconds: number) {
 export function playNightSound(volume = 0.8): { clock: () => number; fadeOut: (s: number) => void } | null {
   let ctx: AudioContext;
   try { ctx = new AudioContext(); } catch { return null; }
-  const t0 = ctx.currentTime + 0.05;
+  // Repère : t0 + T.start = maintenant (l'intro commence sur le beat)
+  const t0 = ctx.currentTime + 0.05 - T.start;
   const master = ctx.createGain();
   master.gain.value = volume;
   const comp = ctx.createDynamicsCompressor();
@@ -36,19 +30,14 @@ export function playNightSound(volume = 0.8): { clock: () => number; fadeOut: (s
   wet.gain.value = 0.35;
   verb.connect(wet).connect(master);
 
-  // Nappe : accord mineur (la, do, mi, sol) en dents de scie désaccordées, filtre qui s'ouvre
+  // Nappe : accord mineur (la, do, mi, sol) en dents de scie désaccordées
   const padFilter = ctx.createBiquadFilter();
   padFilter.type = 'lowpass';
   padFilter.Q.value = 2;
-  padFilter.frequency.setValueAtTime(260, t0);
-  padFilter.frequency.exponentialRampToValueAtTime(2600, t0 + T.silence);
+  padFilter.frequency.value = 2400;
   const padGain = ctx.createGain();
-  padGain.gain.setValueAtTime(0.0001, t0);
-  padGain.gain.exponentialRampToValueAtTime(0.16, t0 + 3);
-  padGain.gain.setValueAtTime(0.16, t0 + T.silence - 0.05);
-  padGain.gain.linearRampToValueAtTime(0, t0 + T.silence); // le silence
-  padGain.gain.setValueAtTime(0, t0 + T.drop - 0.01);
-  padGain.gain.linearRampToValueAtTime(0.2, t0 + T.drop + 0.02);
+  padGain.gain.setValueAtTime(0.0001, t0 + T.drop);
+  padGain.gain.linearRampToValueAtTime(0.2, t0 + T.drop + 0.05);
   padGain.gain.setValueAtTime(0.2, t0 + T.fade);
   padGain.gain.linearRampToValueAtTime(0.0001, t0 + T.end);
   padFilter.connect(padGain);
@@ -63,25 +52,10 @@ export function playNightSound(volume = 0.8): { clock: () => number; fadeOut: (s
       const g = ctx.createGain();
       g.gain.value = 0.12;
       o.connect(g).connect(padFilter);
-      o.start(t0);
+      o.start(t0 + T.drop);
       o.stop(t0 + T.end + 0.2);
     }
   }
-
-  // Montée : souffle filtré qui grimpe pendant la montée, coupé net au silence
-  const rise = ctx.createBufferSource();
-  rise.buffer = noiseBuffer(ctx, T.silence);
-  const rf = ctx.createBiquadFilter();
-  rf.type = 'bandpass';
-  rf.Q.value = 1.4;
-  rf.frequency.setValueAtTime(400, t0 + T.riseEnd);
-  rf.frequency.exponentialRampToValueAtTime(5000, t0 + T.silence);
-  const rg = ctx.createGain();
-  rg.gain.setValueAtTime(0.0001, t0 + T.riseEnd);
-  rg.gain.exponentialRampToValueAtTime(0.22, t0 + T.silence - 0.05);
-  rg.gain.linearRampToValueAtTime(0, t0 + T.silence);
-  rise.connect(rf).connect(rg).connect(master);
-  rise.start(t0);
 
   // Impact à l'arrivée du beat
   const boom = ctx.createOscillator();

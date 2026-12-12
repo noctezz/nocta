@@ -1,9 +1,8 @@
 // « La nuit tombe » : l'intro cinéma de NOCTA, en 3D (Three.js).
-// Coucher de soleil sur une ville, les lumières s'allument, la caméra traverse les nuages et en
-// ressort face à une immense lune rouge qui se creuse en croissant (le logo), pendant que les
-// lumières de la ville montent comme des lucioles pour écrire NOCTA.
-// Tout est piloté par le temps du morceau (calé sur Nightcall de Kavinsky : silence à 9,6 s,
-// arrivée du beat à 10,82 s, 91 battements par minute).
+// Elle démarre sur le beat : une immense lune rouge au-dessus d'une mer de nuages, qui pulse au
+// rythme et se creuse en croissant (le logo), pendant que des lucioles montent écrire NOCTA.
+// Tout est piloté par le temps du morceau (calé sur Nightcall de Kavinsky : arrivée du beat à
+// 10,82 s, 91 battements par minute).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -12,9 +11,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 // ---------- Le minutage (en secondes de morceau) ----------
 export const T = {
-  riseEnd: 5.5, // fin du synthé seul
-  silence: 9.6, // le morceau se tait
-  drop: 10.82, // le beat arrive : la lune
+  drop: 10.82, // le beat arrive : la lune (moment du morceau où l'intro commence)
+  start: 10.82,
   beat: 60 / 91,
   carve: 12.2, // la lune devient croissant
   logo: 14.4, // le logo net apparaît
@@ -26,8 +24,6 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Pseudo-hasard reproductible : la même ville à chaque lancement */
 function rng(seed: number) {
@@ -162,35 +158,6 @@ const skyFrag = /* glsl */`
   }
 `;
 
-const lightsVert = /* glsl */`
-  attribute float aSeed;
-  attribute vec3 aColor;
-  uniform float uIgnite;
-  uniform float uTime;
-  uniform float uPixel;
-  varying vec3 vColor;
-  varying float vOn;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    float on = smoothstep(aSeed - 0.04, aSeed, uIgnite);
-    float flick = 0.82 + 0.18 * sin(uTime * (3.0 + aSeed * 9.0) + aSeed * 60.0);
-    vOn = on * flick;
-    vColor = aColor;
-    gl_PointSize = uPixel * (6.0 + aSeed * 5.0) * (300.0 / -mv.z);
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-const lightsFrag = /* glsl */`
-  varying vec3 vColor;
-  varying float vOn;
-  void main() {
-    vec2 p = gl_PointCoord - 0.5;
-    float a = smoothstep(0.5, 0.0, length(p));
-    if (vOn * a < 0.01) discard;
-    gl_FragColor = vec4(vColor * vOn * a * 3.2, vOn * a);
-  }
-`;
-
 const moonVert = /* glsl */`
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
@@ -297,84 +264,13 @@ export function createNightIntro(canvas: HTMLCanvasElement, w: number, h: number
   const sky = new THREE.Mesh(keep(new THREE.SphereGeometry(6000, 48, 24)), skyMat);
   scene.add(sky);
 
-  // Soleil qui se couche
   const glowTex = keep(glowTexture());
-  const sunMat = keep(new THREE.SpriteMaterial({ map: glowTex, color: 0xc86a3c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
-  const sun = new THREE.Sprite(sunMat);
-  sun.scale.set(520, 520, 1);
-  scene.add(sun);
 
-  // Sol et ville
-  const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(12000, 12000)), keep(new THREE.MeshLambertMaterial({ color: 0x07070c })));
+  // Sol (tout en bas, sous la mer de nuages)
+  const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(12000, 12000)), keep(new THREE.MeshBasicMaterial({ color: 0x030205 })));
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  const hemi = new THREE.HemisphereLight(0xffb48a, 0x120a18, 1.1);
-  scene.add(hemi);
-  const sunLight = new THREE.DirectionalLight(0xff9a5a, 1.6);
-  sunLight.position.set(0, 120, -1000);
-  scene.add(sunLight);
-
-  const BUILDINGS = 2600;
-  const box = keep(new THREE.BoxGeometry(1, 1, 1));
-  box.translate(0, 0.5, 0);
-  const bMat = keep(new THREE.MeshLambertMaterial({ color: 0x15131c }));
-  const city = new THREE.InstancedMesh(box, bMat, BUILDINGS);
-  const m4 = new THREE.Matrix4();
-  const lights: number[] = [], seeds: number[] = [], colors: number[] = [];
-  const palette = [[1, 0.78, 0.45], [1, 0.9, 0.7], [1, 0.62, 0.3], [0.8, 0.88, 1], [1, 0.3, 0.32]];
-  const blocks: { x: number; z: number; w: number; d: number; h: number }[] = [];
-  for (let i = 0; i < BUILDINGS; i++) {
-    // Rues en damier : bâtiments rangés par îlots, plus hauts vers le centre
-    const gx = Math.round((r() - 0.5) * 70), gz = Math.round((r() - 0.5) * 70);
-    const x = gx * 46 + (r() - 0.5) * 8, z = gz * 46 - 600 + (r() - 0.5) * 8;
-    const dist = Math.hypot(x, z + 600) / 1600;
-    const hgt = 18 + Math.pow(r(), 2.4) * 260 * Math.max(0.15, 1.2 - dist);
-    const bw = 16 + r() * 22, bd = 16 + r() * 22;
-    m4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion(), new THREE.Vector3(bw, hgt, bd));
-    city.setMatrixAt(i, m4);
-    blocks.push({ x, z, w: bw, d: bd, h: hgt });
-  }
-  scene.add(city);
-
-  // Fenêtres allumées : sur les faces des bâtiments
-  for (const b of blocks) {
-    const n = Math.min(70, Math.floor(b.h / 5));
-    for (let k = 0; k < n; k++) {
-      const side = Math.floor(r() * 4);
-      const u = r() - 0.5;
-      const y = 4 + r() * (b.h - 6);
-      let x = b.x, z = b.z;
-      if (side === 0) { x += u * b.w; z += b.d / 2 + 0.6; }
-      else if (side === 1) { x += u * b.w; z -= b.d / 2 + 0.6; }
-      else if (side === 2) { x += b.w / 2 + 0.6; z += u * b.d; }
-      else { x -= b.w / 2 + 0.6; z += u * b.d; }
-      lights.push(x, y, z);
-      // S'allument plutôt de bas en haut et du centre vers l'extérieur
-      const dist = Math.hypot(b.x, b.z + 600) / 1700;
-      seeds.push(clamp(0.08 + r() * 0.72 + dist * 0.2));
-      const c = palette[r() < 0.06 ? 4 : Math.floor(r() * 4)];
-      colors.push(c[0], c[1], c[2]);
-    }
-  }
-  // Lampadaires le long des rues
-  for (let gz = -34; gz <= 34; gz++) {
-    for (let k = 0; k < 70; k++) {
-      lights.push((k - 35) * 46 + 23, 6, gz * 46 - 600 + 23);
-      seeds.push(clamp(0.05 + r() * 0.5));
-      colors.push(1, 0.62, 0.28);
-    }
-  }
-  const lGeo = keep(new THREE.BufferGeometry());
-  lGeo.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3));
-  lGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(seeds, 1));
-  lGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
-  const lMat = keep(new THREE.ShaderMaterial({
-    vertexShader: lightsVert, fragmentShader: lightsFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uIgnite: { value: 0 }, uTime: { value: 0 }, uPixel: { value: dpr } },
-  }));
-  const cityLights = new THREE.Points(lGeo, lMat);
-  scene.add(cityLights);
 
   // Nuages : une couche vers 560–760 m, qu'on traverse
   const puff = keep(puffTexture());
@@ -440,70 +336,33 @@ export function createNightIntro(canvas: HTMLCanvasElement, w: number, h: number
   // ---------- Chemin de la caméra ----------
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
-  const fogDusk = new THREE.Color(0x4a2238), fogNight = new THREE.Color(0x070a18), fogCloud = new THREE.Color(0x2c3040), fogTop = new THREE.Color(0x090309);
-  const tmpC = new THREE.Color();
+  const fogTop = new THREE.Color(0x090309);
 
   function render(t: number) {
     const time = t;
-    // 1. Montée lente au-dessus de la ville (0 → 5,5), 2. accélération vers les nuages (5,5 → 10,8)
-    const a1 = easeInOut(seg(t, 0, 8.6));
-    const climb = easeInOut(seg(t, 7.6, T.drop));
-    const y = lerp(60, 380, a1) + climb * 460 + seg(t, T.drop, T.end) * 60;
-    const z = lerp(1240, 460, a1) - climb * 240 - seg(t, T.drop, T.end) * 120;
+    // Au-dessus de la mer de nuages, face à la lune ; la caméra avance très lentement
+    const drift = seg(t, T.start, T.end);
+    const y = 840 + drift * 60;
+    const z = 220 - drift * 120;
     camPos.set(Math.sin(t * 0.12) * 40, y, z);
-    // Regard : l'horizon et le soleil, puis plongée sur la ville qui s'allume, puis le ciel
-    const down = smooth(seg(t, 3.0, 6.8)) * (1 - smooth(seg(t, 7.8, 9.6)));
-    const lookUp = smooth(seg(t, 8.2, T.drop));
-    look.set(0, lerp(y - 25, y - 420, down) + lookUp * 120, z - 900);
-    if (t >= T.drop) {
-      const k = easeOut(seg(t, T.drop, T.drop + 1.2));
-      look.lerp(new THREE.Vector3(0, y + 0.3 * 1500 * 0.32, z - 1500), k);
-    }
+    // La lune dans le haut de l'image, le logo en dessous
+    look.set(0, y + 1500 * 0.32 - 300, z - 1500);
     camera.position.copy(camPos);
     camera.lookAt(look);
-    camera.rotateZ(Math.sin(t * 0.3) * 0.012 * (1 - seg(t, T.drop, T.logo)));
 
-    // Ciel : le soleil se couche, la nuit tombe
-    const night = smooth(seg(t, 2.5, 9.0));
-    skyMat.uniforms.uNight.value = night;
+    // Ciel de nuit (étoiles), brouillard sombre au loin
+    skyMat.uniforms.uNight.value = 1;
     skyMat.uniforms.uTime.value = time;
-    const sunY = lerp(0.15, -0.05, seg(t, 0, 7.5));
-    sunDir.set(0, sunY, -1).normalize();
-    sun.position.copy(camPos).addScaledVector(sunDir, 5200);
-    sunMat.opacity = 1 - smooth(seg(t, 4.5, 8));
-    hemi.intensity = lerp(1.1, 0.25, night);
-    hemi.color.setRGB(lerp(1, 0.4, night), lerp(0.7, 0.45, night), lerp(0.55, 0.8, night));
-    sunLight.intensity = lerp(1.6, 0, smooth(seg(t, 2, 7.5)));
-
-    // Les lumières de la ville s'allument (en rythme pendant la montée)
-    const steps = Math.floor(seg(t, T.riseEnd, T.silence) * 12) / 12;
-    lMat.uniforms.uIgnite.value = clamp(smooth(seg(t, 2.8, T.riseEnd)) * 0.3 + steps * 0.72 + seg(t, T.silence, T.drop) * 0.05);
-    lMat.uniforms.uTime.value = time;
-
-    // Brouillard : coucher de soleil → nuit → dans les nuages → au-dessus
-    const inCloud = smooth(seg(t, 8.6, 9.8)) * (1 - smooth(seg(t, 10.55, T.drop)));
-    tmpC.copy(fogDusk).lerp(fogNight, night).lerp(fogCloud, inCloud);
-    if (t >= T.drop) tmpC.copy(fogTop);
     const fog = scene.fog as THREE.FogExp2;
-    fog.color.copy(tmpC);
-    fog.density = t < T.drop ? lerp(0.0004, 0.0018, inCloud) : 0.00042;
+    fog.color.copy(fogTop);
+    fog.density = 0.00042;
 
-    // Nuages : rosés au coucher, gris dans la traversée, éclairés de rouge par la lune au-dessus
-    if (t < T.drop) {
-      cloudMats.forEach((m, i) => {
-        const v = 0.8 + i * 0.1;
-        m.color.setRGB(lerp(0.95, 0.16, night) * v, lerp(0.42, 0.18, night) * v, lerp(0.36, 0.26, night) * v);
-        m.opacity = lerp(0.1, 0.9, smooth(seg(t, 6.2, 9.0)));
-      });
-    } else {
-      // Mer de nuages sous la lune : sombre, avec des reliefs rouges
-      const k = smooth(seg(t, T.drop, T.drop + 1));
-      cloudMats.forEach((m, i) => {
-        const v = [0.004, 0.02, 0.085][i] * (1 + beatPulse(t) * 0.35);
-        m.color.setRGB(lerp(0.8, v, k), lerp(0.8, v * 0.06, k), lerp(0.85, v * 0.12, k));
-        m.opacity = lerp(0.9, 0.62, k);
-      });
-    }
+    // Mer de nuages sous la lune : sombre, avec des reliefs rouges qui pulsent au rythme
+    cloudMats.forEach((m, i) => {
+      const v = [0.004, 0.02, 0.085][i] * (1 + beatPulse(t) * 0.35);
+      m.color.setRGB(v, v * 0.06, v * 0.12);
+      m.opacity = 0.62;
+    });
     for (let i = 0; i < clouds.length; i++) clouds[i].position.x += Math.sin(i) * 0.04;
 
     // Lune
@@ -514,7 +373,7 @@ export function createNightIntro(canvas: HTMLCanvasElement, w: number, h: number
     moon.position.copy(mpos);
     moon.scale.set(R * 2, R * 2, 1);
     moon.lookAt(camPos);
-    moonMat.uniforms.uOpacity.value = moonOn * smooth(seg(t, T.drop, T.drop + 0.12));
+    moonMat.uniforms.uOpacity.value = moonOn;
     moonMat.uniforms.uCarve.value = easeInOut(seg(t, T.carve - 0.6, T.logo - 0.4));
     moonMat.uniforms.uGlow.value = pulse;
     halo.position.copy(mpos).addScaledVector(new THREE.Vector3().subVectors(camPos, mpos).normalize(), 10);
@@ -530,8 +389,7 @@ export function createNightIntro(canvas: HTMLCanvasElement, w: number, h: number
     fMat.uniforms.uFade.value = smooth(seg(t, T.drop + 0.2, T.drop + 1.2)) * (1 - 0.85 * smooth(seg(t, T.logo, T.logo + 1.4)));
 
     // Halo lumineux : éclat à l'arrivée du beat
-    bloom.strength = (t >= T.drop ? 0.55 : 0.8) + (t >= T.drop ? Math.max(0, 1.8 * (1 - seg(t, T.drop, T.drop + 0.9))) + pulse * 0.25 : 0);
-    renderer.toneMappingExposure = 1.05 - inCloud * 0.15;
+    bloom.strength = 0.55 + Math.max(0, 1.8 * (1 - seg(t, T.drop, T.drop + 0.9))) + pulse * 0.25;
 
     // Tests : couper un élément pour comprendre une image
     const dbg = (window as unknown as { __nightDebug?: Record<string, boolean> }).__nightDebug;

@@ -55,7 +55,7 @@ export function CinemaIntro({ onDone }: { onDone: () => void }) {
       const s = playNightSound(0.8);
       if (s) { clock = s.clock; fadeAudio = s.fadeOut; return; }
       const t0 = performance.now();
-      clock = () => (performance.now() - t0) / 1000;
+      clock = () => T.start + (performance.now() - t0) / 1000;
     };
 
     (async () => {
@@ -66,8 +66,9 @@ export function CinemaIntro({ onDone }: { onDone: () => void }) {
       blobUrl = URL.createObjectURL(new Blob([track.data], { type: track.mime }));
       const a = new Audio(blobUrl);
       audio = a;
-      a.volume = 0.9;
-      a.currentTime = offset;
+      // Le morceau démarre directement sur le beat, avec un fondu très court (pas de « clac »)
+      a.volume = 0;
+      a.currentTime = offset + T.start;
       // Entre deux mises à jour de currentTime, l'horloge du navigateur prend le relais (image fluide)
       let base = { song: 0, at: 0 };
       a.addEventListener('timeupdate', () => { base = { song: a.currentTime - offset, at: performance.now() }; });
@@ -75,6 +76,9 @@ export function CinemaIntro({ onDone }: { onDone: () => void }) {
       if (!alive) return;
       if (!started) return startSynth();
       base = { song: a.currentTime - offset, at: performance.now() };
+      const fadeIn0 = performance.now();
+      const fadeIn = () => { const k = (performance.now() - fadeIn0) / 150; a.volume = 0.9 * Math.min(1, k); if (k < 1 && alive) requestAnimationFrame(fadeIn); };
+      fadeIn();
       clock = () => (a.paused ? a.currentTime - offset : base.song + (performance.now() - base.at) / 1000);
       fadeAudio = (s: number) => {
         const v0 = a.volume, t0 = performance.now();
@@ -103,7 +107,7 @@ export function CinemaIntro({ onDone }: { onDone: () => void }) {
       if (!alive) return;
       const t = frozen ? window.__nightIntroAt! : clock();
       if (t >= 0 || frozen) {
-        const tt = Math.max(0, t);
+        const tt = Math.max(T.start, t);
         scene.render(tt);
         // Logo net, éclat de l'arrivée du beat, voile noir du début et de la fin
         if (logo.current) {
@@ -115,9 +119,9 @@ export function CinemaIntro({ onDone }: { onDone: () => void }) {
         if (flash.current) flash.current.style.opacity = String(tt >= T.drop ? Math.max(0, 0.85 * (1 - seg(tt, T.drop, T.drop + 0.6))) : 0);
         if (veil.current) {
           const out = ending != null ? seg(performance.now(), ending, ending + 700) : seg(tt, T.fade + 0.6, T.end);
-          veil.current.style.opacity = String(Math.max(1 - seg(tt, 0, 1.2), out));
+          veil.current.style.opacity = String(Math.max(1 - seg(tt, T.start, T.start + 0.25), out));
         }
-        if (hint.current) hint.current.style.opacity = String(seg(tt, 1.5, 2.5) * (1 - seg(tt, T.drop - 1, T.drop)) * 0.6);
+        if (hint.current) hint.current.style.opacity = String(seg(tt, T.start + 0.8, T.start + 1.4) * (1 - seg(tt, T.logo - 0.6, T.logo)) * 0.6);
         if (!frozen && (tt >= T.end || (ending != null && performance.now() - ending > 700))) {
           alive = false;
           finish.current();

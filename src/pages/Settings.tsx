@@ -27,7 +27,7 @@ const CinemaIntro = lazy(() => import('../components/CinemaIntro').then((m) => (
 
 const INTROS: { id: 'classic' | 'cinema' | 'none'; label: string; hint: string; icon: string }[] = [
   { id: 'classic', label: 'Classique', hint: 'Le logo et ses rubans lumineux · 3 s', icon: '✨' },
-  { id: 'cinema', label: 'La nuit tombe', hint: 'L’intro cinéma, en 3D et en musique · 20 s', icon: '🌙' },
+  { id: 'cinema', label: 'La nuit tombe', hint: 'La lune rouge, en 3D et en musique · 10 s', icon: '🌙' },
   { id: 'none', label: 'Aucune', hint: 'NOCTA s’ouvre directement', icon: '⏭️' },
 ];
 
@@ -81,10 +81,10 @@ function IntroSettings() {
           {track && (
             <label className="setting">
               <div>
-                <strong>Le morceau commence à</strong>
-                <span>{(settings.introTrackOffset || 0).toFixed(1).replace('.', ',')} s · 0 pour Nightcall. Pour un autre morceau, règle-le pour que le moment fort tombe à 10,8 s de l'intro.</span>
+                <strong>Moment fort du morceau</strong>
+                <span>{(10.82 + (settings.introTrackOffset || 0)).toFixed(1).replace('.', ',')} s · 10,8 s pour Nightcall. Pour un autre morceau, mets le moment où le beat arrive : l'intro commence là.</span>
               </div>
-              <input type="range" min={0} max={120} step={0.1} value={settings.introTrackOffset || 0} onChange={(e) => update({ introTrackOffset: Number(e.target.value) })} />
+              <input type="range" min={0} max={180} step={0.1} value={10.82 + (settings.introTrackOffset || 0)} onChange={(e) => update({ introTrackOffset: Math.round((Number(e.target.value) - 10.82) * 100) / 100 })} />
             </label>
           )}
           <div className="setting">
