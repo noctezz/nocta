@@ -107,7 +107,15 @@ async function resolve(f) {
 let ok = 0; const bad = [];
 const seen = new Map();
 for (const f of films) { if (seen.has(f.key)) bad.push(`DOUBLON\t${f.country?.[0]}\t${f.key}\t(déjà ${seen.get(f.key)})`); else seen.set(f.key, f.country?.[0]); }
-const queue = [...films];
+// Diagnostic des sources de recherche
+for (const u of ['https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Touki%20Bouki&language=en&type=item&limit=3&format=json',
+  'https://v3.sg.media-imdb.com/suggestion/t/touki%20bouki.json']) {
+  try { const r = await fetch(u, { headers: { 'user-agent': u.includes('wikidata') ? 'NoctaPasseportCheck/1.0 (verification de listes de films)' : 'Mozilla/5.0' } }); console.log(`DIAG ${r.status} ${(await r.text()).slice(0, 300)}`); }
+  catch (e) { console.log(`DIAG erreur ${u} ${e}`); }
+}
+// Par défaut, seuls les films pas encore résolus sont cherchés (FULL=1 pour tout revérifier)
+const queue = process.env.FULL ? [...films] : films.filter((f) => !f.forced && !known.has(f.key));
+console.log(`${queue.length} film(s) à chercher`);
 async function worker() {
   while (queue.length) {
     const f = queue.shift();
