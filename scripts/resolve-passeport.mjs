@@ -32,9 +32,10 @@ const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 const yearOf = (m) => parseInt(String(m.releaseInfo || m.year || ''), 10);
 
 async function get(url) {
+  const ua = url.includes('wikidata.org') ? 'NoctaPasseportCheck/1.0 (verification de listes de films)' : 'Mozilla/5.0';
   for (let i = 0; i < 4; i++) {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } });
+      const r = await fetch(url, { headers: { 'user-agent': ua } });
       if (r.ok) return await r.json();
       if (r.status === 404) return null;
     } catch { /* on réessaie */ }
@@ -69,6 +70,21 @@ async function candidates(f) {
     }
     const cm = await get(`https://v3-cinemeta.strem.io/catalog/movie/top/search=${encodeURIComponent(t)}.json`);
     for (const m of cm?.metas || []) if (!out.has(m.id)) out.set(m.id, { id: m.id, name: m.name, year: yearOf(m), movie: true, loose: true });
+  }
+  // Wikidata : couvre les films rares que les deux recherches ne trouvent pas
+  for (const t of f.title.split(' / ')) {
+    const sr = await get(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(t)}&language=en&uselang=en&type=item&limit=10&format=json`);
+    const qs = (sr?.search || []).map((x) => x.id);
+    if (!qs.length) continue;
+    const ents = (await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qs.join('|')}&props=claims|labels|aliases&languages=en|fr&format=json`))?.entities || {};
+    for (const e of Object.values(ents)) {
+      const imdb = e.claims?.P345?.[0]?.mainsnak?.datavalue?.value;
+      if (!/^tt\d+$/.test(imdb || '') || out.has(imdb)) continue;
+      const years = (e.claims?.P577 || []).map((c) => parseInt(String(c.mainsnak?.datavalue?.value?.time || '').slice(1, 5), 10)).filter(Boolean);
+      const names = [e.labels?.en?.value, e.labels?.fr?.value, ...(e.aliases?.en || []).map((a) => a.value)].filter(Boolean);
+      const name = names.sort((a, b) => simOf(t, b) - simOf(t, a))[0] || t;
+      out.set(imdb, { id: imdb, name, year: years.length ? Math.min(...years) : 0, movie: true });
+    }
   }
   return [...out.values()];
 }

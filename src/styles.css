@@ -1920,3 +1920,49 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .ci-flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, #fff 0%, #ffd0d8 35%, rgba(255, 60, 90, 0.4) 70%, transparent 100%); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
 .ci-veil { position: absolute; inset: 0; background: #000; pointer-events: none; }
 .ci-hint { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #fff; opacity: 0; pointer-events: none; }
+
+/* ---------- Passeport : le cinéma de chaque pays ---------- */
+.pp-index { padding-bottom: 90px; }
+.pp-region { padding: 0 var(--pad); margin-top: 46px; }
+.pp-region-title { display: flex; align-items: baseline; gap: 12px; font-size: clamp(20px, 1.6vw, 26px); font-weight: 800; letter-spacing: -0.01em; }
+.pp-region-title em { font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+.pp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 16px; }
+.pp-tile {
+  position: relative; height: 170px; border-radius: 16px; overflow: hidden; text-align: left; background: #141418;
+  outline: 1px solid rgba(255, 255, 255, 0.08); outline-offset: -1px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), outline-color 0.4s;
+}
+.pp-tile:hover, .pp-tile:focus-visible {
+  transform: translateY(-5px); outline-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 40px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pp-tile-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.8s var(--ease), opacity 0.4s; }
+.pp-tile:hover .pp-tile-img { transform: scale(1.06); opacity: 1; }
+.pp-tile-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.1) 100%), linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 70%); }
+.pp-tile-body { position: absolute; left: 22px; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 14px; z-index: 1; }
+.pp-tile-body strong { display: block; font-size: 22px; font-weight: 850; letter-spacing: -0.02em; line-height: 1.1; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.pp-tile-body span { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.pp-tile:hover .pf-tile-go { opacity: 1; transform: none; }
+.pp-flag { width: 46px; height: 34px; flex: none; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.pp-flag-lg { display: inline-block; width: 0.95em; height: 0.71em; border-radius: 0.1em; vertical-align: -0.02em; margin-right: 0.12em; }
+
+.pp-page { position: relative; padding-bottom: 90px; }
+.pp-hero { position: relative; height: 56vh; min-height: 380px; overflow: hidden; }
+.pp-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pp-hero-shade { position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.25) 100%), linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 65%); }
+.pp-back {
+  position: absolute; top: 96px; left: var(--pad); z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); transition: background 0.2s;
+}
+.pp-back:hover { background: rgba(255, 255, 255, 0.14); }
+.pp-hero-text { position: absolute; left: var(--pad); right: var(--pad); bottom: 34px; z-index: 1; }
+.pp-hero-text h1 { margin: 12px 0 8px; font-size: clamp(42px, 5vw, 84px); line-height: 1; font-weight: 900; letter-spacing: -0.035em; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); }
+.pp-hero-text p { font-size: clamp(15px, 1.15vw, 19px); color: rgba(255, 255, 255, 0.75); }
+.pp-body { padding: 10px var(--pad) 0; }
+.pp-tier { margin-top: 46px; }
+.pp-tier:first-child { margin-top: 18px; }
+.pp-tier-head { display: flex; align-items: center; gap: 18px; }
+.pp-tier-head h2 { flex: none; font-size: 14px; font-weight: 800; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent-2); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+.pp-tier-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), transparent); }
+.pp-tier-lead { margin: 8px 0 22px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.5); }
+.pp-grid { margin-top: 6px; }
