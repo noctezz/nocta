@@ -4,6 +4,8 @@
 import { readFileSync, readdirSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 
 const dir = new URL('./cinematheque/', import.meta.url);
+// Films sous 3,5/5 sur Letterboxd (scripts/letterboxd-cinematheque.mjs) : retirés
+const excluded = new Set(readFileSync(new URL('exclus-letterboxd.tsv', dir), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')[0]));
 const ids = new Map(readFileSync(new URL('ids.tsv', dir), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')));
 
 const countries = new Map();
@@ -24,6 +26,7 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()) {
     const key = `${m[1]} (${m[2]})`;
     const id = m[3] || ids.get(key);
     if (!id) { console.log(`sans identifiant : ${c.code} ${key}`); continue; }
+    if (excluded.has(id)) continue;
     c.tiers[tier - 1].push([id, m[1].split(' / ')[0], +m[2]]);
   }
 }
