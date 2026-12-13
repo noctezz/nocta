@@ -1,9 +1,9 @@
-name: Vérifier Passeport
+name: Cinémathèque · vérifier les films
 
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['scripts/passeport/**', 'scripts/resolve-passeport.mjs', '.github/workflows/passeport-check.yml']
+    paths: ['scripts/cinematheque/**', 'scripts/resolve-cinematheque.mjs', '.github/workflows/cinematheque-check.yml']
   workflow_dispatch:
 
 jobs:
@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: 22
       - name: Films de chaque pays
-        run: node scripts/resolve-passeport.mjs
+        run: node scripts/resolve-cinematheque.mjs

@@ -1921,7 +1921,7 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .ci-veil { position: absolute; inset: 0; background: #000; pointer-events: none; }
 .ci-hint { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #fff; opacity: 0; pointer-events: none; }
 
-/* ---------- Passeport : le cinéma de chaque pays ---------- */
+/* ---------- Cinémathèque : le cinéma de chaque pays ---------- */
 .pp-index { padding-bottom: 90px; }
 .pp-region { padding: 0 var(--pad); margin-top: 46px; }
 .pp-region-title { display: flex; align-items: baseline; gap: 12px; font-size: clamp(20px, 1.6vw, 26px); font-weight: 800; letter-spacing: -0.01em; }

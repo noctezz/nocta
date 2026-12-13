@@ -1,11 +1,11 @@
-// Passeport : retrouve l'identifiant IMDb de chaque film des listes (scripts/passeport/*.txt)
+// Cinémathèque : retrouve l'identifiant IMDb de chaque film des listes (scripts/cinematheque/*.txt)
 // via Cinemeta, puis la recherche IMDb en secours, et vérifie le pays de production.
-// Les films déjà résolus (scripts/passeport/ids.tsv) sont seulement revérifiés.
+// Les films déjà résolus (scripts/cinematheque/ids.tsv) sont seulement revérifiés.
 // Sortie : des lignes « RES\t<clé>\t<id>\t<titre Cinemeta>\t<année>\t<pays> » lues pour générer
-// src/lib/passeport.json (scripts/build-passeport.mjs).
+// src/lib/cinematheque.json (scripts/build-cinematheque.mjs).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
-const dir = new URL('./passeport/', import.meta.url);
+const dir = new URL('./cinematheque/', import.meta.url);
 const known = new Map();
 if (existsSync(new URL('ids.tsv', dir))) {
   for (const l of readFileSync(new URL('ids.tsv', dir), 'utf8').split('\n')) {
@@ -32,7 +32,7 @@ const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 const yearOf = (m) => parseInt(String(m.releaseInfo || m.year || ''), 10);
 
 async function get(url) {
-  const ua = url.includes('wikidata.org') ? 'NoctaPasseportCheck/1.0 (verification de listes de films)' : 'Mozilla/5.0';
+  const ua = url.includes('wikidata.org') ? 'NoctaCinemathequeCheck/1.0 (verification de listes de films)' : 'Mozilla/5.0';
   for (let i = 0; i < 4; i++) {
     try {
       const r = await fetch(url, { headers: { 'user-agent': ua } });

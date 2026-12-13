@@ -1,9 +1,9 @@
-// Passeport : génère src/lib/cinematheque.json à partir des listes (scripts/passeport/*.txt)
-// et des identifiants vérifiés (scripts/passeport/ids.tsv). Copie aussi les drapeaux utilisés
-// depuis le paquet flag-icons (MIT) : node scripts/build-passeport.mjs <dossier flags/4x3>
+// Cinémathèque : génère src/lib/cinematheque.json à partir des listes (scripts/cinematheque/*.txt)
+// et des identifiants vérifiés (scripts/cinematheque/ids.tsv). Copie aussi les drapeaux utilisés
+// depuis le paquet flag-icons (MIT) : node scripts/build-cinematheque.mjs <dossier flags/4x3>
 import { readFileSync, readdirSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 
-const dir = new URL('./passeport/', import.meta.url);
+const dir = new URL('./cinematheque/', import.meta.url);
 const ids = new Map(readFileSync(new URL('ids.tsv', dir), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')));
 
 const countries = new Map();
