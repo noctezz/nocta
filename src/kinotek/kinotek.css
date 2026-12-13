@@ -278,4 +278,6 @@ html.kinotek[data-platform='win32'] .kt-top { padding-right: calc(var(--kt-pad) 
 
 /* ---------- Le lecteur (fenêtre de NOCTA) aux couleurs de KinoteK ---------- */
 html.kinotek .overlay-root, html.kinotek .ps, html.kinotek .player { font-family: var(--kt-font); }
-html.kinotek .player-btn[title^='Mini-lecteur'], html.kinotek .player-btn[title^='Capture'] { display: none !important; }
+html.kinotek .player-btn[title^='Mini-lecteur'], html.kinotek .player-btn[title^='Capture'], html.kinotek .player-btn[title^='Planche'],
+html.kinotek .player-btn[title^='Ambilight'], html.kinotek .player-btn.xr-btn { display: none !important; }
+html.kinotek .ambilight, html.kinotek .ambi, html.kinotek [class*='ambilight'] { display: none !important; }

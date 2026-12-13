@@ -217,13 +217,7 @@ function Preferences() {
 
   return (
     <div className="kt-pane">
-      <p className="kt-pane-lead">KinoteK lit toujours la version originale, avec des sous-titres français vérifiés et synchronisés.</p>
-      <Row label="Qualité maximale">
-        <Choice value={s.maxResolution} options={[[2160, '4K'], [1080, '1080p'], [720, '720p']]} onPick={(v) => update({ maxResolution: v })} />
-      </Row>
-      <Row label="Sources 4K et HDR" hint="Inutiles sur la plupart des écrans, plus lourdes à charger">
-        <Choice value={s.hideUhd !== false ? 'hide' : 'show'} options={[['hide', 'Masquées'], ['show', 'Autorisées']]} onPick={(v) => update({ hideUhd: v === 'hide' })} />
-      </Row>
+      <p className="kt-pane-lead">KinoteK lit chaque film dans sa langue originale, en 4K quand elle existe (sinon en 1080p), avec des sous-titres français vérifiés et synchronisés. Les films français se lancent en français, sans sous-titres.</p>
       <Row label="Taille des sous-titres">
         <Choice value={s.subtitleSize < 95 ? 's' : s.subtitleSize > 110 ? 'l' : 'm'} options={[['s', 'Petite'], ['m', 'Moyenne'], ['l', 'Grande']]} onPick={(v) => update({ subtitleSize: v === 's' ? 85 : v === 'l' ? 125 : 100 })} />
       </Row>
