@@ -43,51 +43,59 @@ async function get(url) {
   return null;
 }
 
-function best(cands, title, year) {
-  const n = norm(title.split(' / ')[0]);
-  const alts = title.split(' / ').map(norm);
-  let pick = null; let score = -1;
-  for (const c of cands) {
-    if (!c.year || Math.abs(c.year - year) > 1) continue;
-    const cn = norm(c.name);
-    let s = 0;
-    if (alts.includes(cn)) s = 10;
-    else if (cn.includes(n) || n.includes(cn)) s = 6;
-    else {
-      const a = new Set(n.split(' ')); const b = cn.split(' ');
-      s = (b.filter((w) => a.has(w)).length / Math.max(a.size, b.length)) * 5;
+function sim(a, b) {
+  a = norm(a); b = norm(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const short = a.length < b.length ? a : b; const long = a.length < b.length ? b : a;
+  if (long.includes(short) && short.length / long.length >= 0.5) return 0.85;
+  const A = new Set(a.split(' ')); const B = b.split(' ');
+  return B.filter((w) => A.has(w)).length / Math.max(A.size, B.length);
+}
+const simOf = (title, name) => Math.max(...title.split(' / ').map((t) => sim(t, name)));
+const wantOf = (f) => (f.country?.[3] || '').split(';').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const countryOk = (f, pays) => { const w = wantOf(f); return !w.length || w.some((x) => String(pays || '').toLowerCase().includes(x)); };
+
+// Candidats : recherche IMDb (année d'origine fiable) puis Cinemeta
+async function candidates(f) {
+  const out = new Map();
+  for (const t of f.title.split(' / ')) {
+    const q = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim().replace(/\s+/g, ' ');
+    if (!q) continue;
+    const im = await get(`https://v3.sg.media-imdb.com/suggestion/${q[0]}/${encodeURIComponent(q)}.json`);
+    for (const d of im?.d || []) {
+      if (!/^tt/.test(d.id) || (d.qid && !/movie|tvMovie|video|short|tvSpecial/i.test(d.qid))) continue;
+      if (!out.has(d.id)) out.set(d.id, { id: d.id, name: d.l, year: d.y, movie: d.qid === 'movie' });
     }
-    if (c.year === year) s += 1;
-    if (c.movie) s += 0.5;
-    if (s > score) { score = s; pick = c; }
+    const cm = await get(`https://v3-cinemeta.strem.io/catalog/movie/top/search=${encodeURIComponent(t)}.json`);
+    for (const m of cm?.metas || []) if (!out.has(m.id)) out.set(m.id, { id: m.id, name: m.name, year: yearOf(m), movie: true, loose: true });
   }
-  return score >= 2.5 ? pick : null;
+  return [...out.values()];
 }
 
 async function resolve(f) {
-  if (f.forced) return f.forced;
-  if (known.has(f.key)) return known.get(f.key);
-  for (const t of f.title.split(' / ')) {
-    const cm = await get(`https://v3-cinemeta.strem.io/catalog/movie/top/search=${encodeURIComponent(t)}.json`);
-    const a = best((cm?.metas || []).map((m) => ({ id: m.id, name: m.name, year: yearOf(m), movie: true })), f.title, f.year);
-    if (a) return a.id;
+  const cands = (await candidates(f)).map((c) => ({ ...c, s: simOf(f.title, c.name) }))
+    .filter((c) => c.year && Math.abs(c.year - f.year) <= (c.loose ? 4 : 1) && c.s >= 0.5)
+    .sort((a, b) => b.s - a.s).slice(0, 5);
+  let pick = null; let score = -1;
+  for (const c of cands) {
+    const meta = (await get(`https://v3-cinemeta.strem.io/meta/movie/${c.id}.json`))?.meta;
+    let s = c.s * 10 + (c.year === f.year ? 1 : 0) + (c.movie ? 0.5 : 0);
+    if (meta && countryOk(f, meta.country)) s += 4;
+    if (!meta) s -= 3;
+    if (s > score) { score = s; pick = c.id; }
   }
-  for (const t of f.title.split(' / ')) {
-    const q = norm(t).replace(/ /g, '_') || t;
-    const im = await get(`https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(q)}.json?includeVideos=0`);
-    const b = best((im?.d || []).filter((d) => /^tt/.test(d.id) && /movie|tvMovie|video|short/i.test(d.qid || 'movie'))
-      .map((d) => ({ id: d.id, name: d.l, year: d.y, movie: d.qid === 'movie' })), f.title, f.year);
-    if (b) return b.id;
-  }
-  return null;
+  return pick;
 }
 
 let ok = 0; const bad = [];
+const seen = new Map();
+for (const f of films) { if (seen.has(f.key)) bad.push(`DOUBLON\t${f.country?.[0]}\t${f.key}\t(déjà ${seen.get(f.key)})`); else seen.set(f.key, f.country?.[0]); }
 const queue = [...films];
 async function worker() {
   while (queue.length) {
     const f = queue.shift();
-    const id = await resolve(f);
+    const id = f.forced || known.get(f.key) || await resolve(f);
     if (!id) { bad.push(`KO\t${f.country?.[0]}\t${f.key}`); continue; }
     const meta = (await get(`https://v3-cinemeta.strem.io/meta/movie/${id}.json`))?.meta;
     const y = meta ? yearOf(meta) : '';
@@ -95,8 +103,8 @@ async function worker() {
     console.log(`RES\t${f.key}\t${id}\t${meta?.name || ''}\t${y}\t${pays}`);
     ok++;
     if (meta && y && Math.abs(y - f.year) > 1) bad.push(`ANNEE\t${f.country?.[0]}\t${f.key}\t${id}\t${meta.name} ${y}`);
-    const want = (f.country?.[3] || '').split(';').map((s) => s.trim().toLowerCase()).filter(Boolean);
-    if (meta && want.length && pays && !want.some((w) => pays.toLowerCase().includes(w))) bad.push(`PAYS\t${f.country?.[0]}\t${f.key}\t${id}\t${meta.name}\t${pays}`);
+    if (meta && pays && !countryOk(f, pays)) bad.push(`PAYS\t${f.country?.[0]}\t${f.key}\t${id}\t${meta.name}\t${pays}`);
+    if (meta && simOf(f.title, meta.name) < 0.5) bad.push(`NOM\t${f.country?.[0]}\t${f.key}\t${id}\t${meta.name}`);
     if (!meta) bad.push(`SANSMETA\t${f.country?.[0]}\t${f.key}\t${id}`);
   }
 }
