@@ -43,8 +43,8 @@ Roja (1992)
 Bombay (1995)
 = 2
 Mother India (1957)
-Pyaasa (1957)
-Kaagaz Ke Phool (1959)
+Pyaasa (1957) [tt0050870]
+Kaagaz Ke Phool (1959) [tt0052954]
 Mughal-E-Azam (1960)
 Awaara (1951)
 Shree 420 (1955)
@@ -52,11 +52,10 @@ Guide (1965)
 Anand (1971)
 Pakeezah (1972)
 Deewaar (1975)
-Golmaal (1979)
 Jaane Bhi Do Yaaro (1983)
 Ardh Satya (1983)
 Masoom (1983)
-Ijaazat (1987)
+Ijaazat (1987) [tt0091256]
 Salaam Bombay! (1988)
 Satya (1998)
 Dil Se.. (1998)
@@ -88,14 +87,14 @@ The Music Room (1958)
 Charulata (1964)
 Days and Nights in the Forest (1970)
 The Big City (1963)
-Pratidwandi (1970)
-Meghe Dhaka Tara (1960)
+Pratidwandi (1970) [tt0066237]
+Meghe Dhaka Tara (1960) [tt0054073]
 Subarnarekha (1965)
 Bhuvan Shome (1969)
 Garm Hava (1973)
 Ankur (1974)
 Manthan (1976)
-Elippathayam (1981)
+Elippathayam (1981) [tt0082318]
 Uski Roti (1969)
 Duvidha (1973)
 Mirch Masala (1987)
@@ -104,7 +103,7 @@ Kummatty (1979)
 Chemmeen (1965)
 Thithi (2015)
 Village Rockstars (2017)
-Kaakkaa Muttai (2014)
+Kaakkaa Muttai (2014) [tt3973410]
 
 @ pk | Pakistan | Asie | Pakistan | Joyland (2022)
 = 1
@@ -113,13 +112,13 @@ Bol (2011)
 Khuda Kay Liye (2007)
 Cake (2018)
 = 2
-Jago Hua Savera (1959)
+Jago Hua Savera (1959) [tt0375865]
 Zinda Bhaag (2013)
 
 @ bd | Bangladesh | Asie | Bangladesh | The Clay Bird (2002)
 = 1
 Television (2012)
-Aynabaji (2016)
+Aynabaji (2016) [tt5354160]
 = 2
 The Clay Bird (2002)
 Rehana Maryam Noor (2021)
@@ -130,7 +129,7 @@ Live from Dhaka (2016)
 = 1
 Machan (2008)
 = 2
-Rekava (1956)
+Rekava (1956) [tt0337088]
 Gamperaliya (1963)
 Death on a Full Moon Day (1997)
 = 3
@@ -139,7 +138,7 @@ Flying with One Wing (2002)
 @ np | Népal | Asie | Nepal | Himalaya (1999)
 = 1
 Himalaya (1999)
-Kalo Pothi (2015)
+Kalo Pothi (2015) [tt4991660]
 = 2
 Pashupati Prasad (2016)
 

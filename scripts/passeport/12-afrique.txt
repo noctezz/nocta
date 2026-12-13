@@ -7,12 +7,12 @@ Cairo 678 (2010)
 Feathers (2021)
 = 2
 Cairo Station (1958)
-The Night of Counting the Years (1969)
+The Night of Counting the Years (1969) [tt0064703]
 The Land (1969)
 Alexandria... Why? (1979)
 Destiny (1997)
 The Sin (1965)
-Struggle in the Valley (1954)
+Struggle in the Valley (1954) [tt0044429]
 = 3
 The Nightingale's Prayer (1959)
 The Postman (1968)
@@ -46,7 +46,7 @@ Tahia ya Didou (1971)
 Rachida (2002)
 = 3
 The Wind from the Aurès (1966)
-The Nouba of the Women of Mount Chenoua (1977)
+The Nouba of the Women of Mount Chenoua (1977) [tt0208326]
 
 @ tn | Tunisie | Afrique | Tunisia | The Man Who Sold His Skin (2020)
 = 1
@@ -70,7 +70,7 @@ Touki Bouki (1973)
 Black Girl (1966)
 Xala (1975)
 Mandabi (1968)
-Ceddo (1977)
+Ceddo (1977) [tt0077309]
 Camp de Thiaroye (1988)
 Hyenas (1992)
 Guelwaar (1992)
@@ -95,14 +95,14 @@ Guimba the Tyrant (1995)
 Timbuktu (2014)
 = 2
 Waiting for Happiness (2002)
-Soleil O (1970)
+Soleil O (1970) [tt0062285]
 
 @ bf | Burkina Faso | Afrique | Burkina Faso | Tilaï (1990)
 = 1
 Yaaba (1989)
 Buud Yam (1997)
 = 2
-Tilaï (1990)
+Tilaï (1990) [tt0100784]
 Wend Kuuni (1982)
 = 3
 Samba Traoré (1992)
@@ -140,15 +140,15 @@ Heritage Africa (1988)
 = 1
 Quartier Mozart (1992)
 = 2
-Muna Moto (1975)
-Afrique, je te plumerai (1992)
+Muna Moto (1975) [tt0073417]
+Afrique, je te plumerai (1992) [tt0106225]
 
 @ td | Tchad | Afrique | Chad | A Screaming Man (2010)
 = 1
 A Screaming Man (2010)
-Daratt (2006)
+Daratt (2006) [tt0825241]
 = 2
-Abouna (2002)
+Abouna (2002) [tt0307913]
 Lingui, the Sacred Bonds (2021)
 Bye Bye Africa (1999)
 
@@ -181,7 +181,7 @@ District 9 (2009)
 Tsotsi (2005)
 The Gods Must Be Crazy (1980)
 Jerusalema (2008)
-Skoonheid (2011)
+Skoonheid (2011) [tt1922721]
 Inxeba (2017)
 = 2
 Come Back, Africa (1959)

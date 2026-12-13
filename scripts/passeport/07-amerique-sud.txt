@@ -51,10 +51,10 @@ The Distinguished Citizen (2016)
 El Ángel (2018)
 Terrified (2017)
 = 2
-La Ciénaga (2001)
+La Ciénaga (2001) [tt0240419]
 The Headless Woman (2008)
 The Holy Girl (2004)
-Pizza, Birra, Faso (1998)
+Pizza, Birra, Faso (1998) [tt0145393]
 XXY (2007)
 Burnt Money (2000)
 Tangos, the Exile of Gardel (1985)
@@ -66,8 +66,8 @@ La Flor (2018)
 Los Muertos (2004)
 Liverpool (2008)
 Invasión (1969)
-Hombre mirando al sudeste (1986)
-Los Rubios (2003)
+Hombre mirando al sudeste (1986) [tt0091214]
+Los Rubios (2003) [tt0319307]
 
 @ cl | Chili | Amériques | Chile | No (2012)
 = 1
@@ -99,13 +99,13 @@ Rodrigo D: No Future (1990)
 Our Lady of the Assassins (2000)
 Maria Full of Grace (2004)
 = 2
-La Sirga (2012)
+La Sirga (2012) [tt2191612]
 Land and Shade (2015)
 The Strategy of the Snail (1993)
 Memoria (2021)
 = 3
 Pure Blood (1982)
-Los Reyes del Mundo (2022)
+Los Reyes del Mundo (2022) [tt15399372]
 
 @ pe | Pérou | Amériques | Peru | The Milk of Sorrow (2009)
 = 1
@@ -114,7 +114,7 @@ Undertow / Contracorriente (2009)
 Magallanes (2015)
 = 2
 Song Without a Name (2019)
-The Mouth of the Wolf (1988)
+The Mouth of the Wolf (1988) [tt0094773]
 The City and the Dogs (1985)
 
 @ uy | Uruguay | Amériques | Uruguay | Whisky (2004)
@@ -156,14 +156,13 @@ Death of a Bureaucrat (1966)
 Portrait of Teresa (1979)
 = 3
 One Way or Another (1974)
-Now! (1965)
 
 @ py | Paraguay | Amériques | Paraguay | The Heiresses (2018)
 = 1
 7 Boxes (2012)
 = 2
 The Heiresses (2018)
-Hamaca Paraguaya (2006)
+Hamaca Paraguaya (2006) [tt0482987]
 
 @ gt | Guatemala | Amériques | Guatemala | Ixcanul (2015)
 = 1
@@ -174,7 +173,7 @@ Tremors (2019)
 
 @ do | République dominicaine | Amériques | Dominican Republic | Woodpeckers (2017)
 = 1
-Woodpeckers (2017)
+Woodpeckers (2017) [tt5999770]
 Cocote (2017)
 
 @ ht | Haïti | Amériques | Haiti | The Man by the Shore (1993)

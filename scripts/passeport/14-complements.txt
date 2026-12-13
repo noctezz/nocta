@@ -106,9 +106,9 @@ The Nest (1980)
 The Beehive / La colmena (1982)
 In a Glass Cage (1986)
 Tasio (1984)
-Vacas (1992)
+Vacas (1992) [tt0103186]
 Dark Habits (1983)
-Pepi, Luci, Bom (1980)
+Pepi, Luci, Bom (1980) [tt0081323]
 Petra (2018)
 
 @ de | Allemagne | Europe | Germany |
@@ -259,7 +259,7 @@ Zu: Warriors from the Magic Mountain (1983)
 Encounters of the Spooky Kind (1980)
 Full Contact (1992)
 The Heroic Trio (1993)
-The Untold Story (1993)
+The Untold Story (1993) [tt0103743]
 Running on Karma (2003)
 Breaking News (2004)
 Throw Down (2004)
@@ -389,7 +389,7 @@ Ballad of a White Cow (2020)
 Subtraction (2022)
 = 3
 Downpour (1972)
-Tranquility in the Presence of Others / Aramesh dar Hozur-e Digaran (1970)
+Tranquility in the Presence of Others / Aramesh dar Hozur-e Digaran (1970) [tt0069727]
 Prince Ehtejab (1974)
 Qeysar / Gheisar / Kaiser (1969)
 Chess of the Wind (1976)
@@ -433,7 +433,6 @@ Speak No Evil (2022)
 = 2
 Open Hearts (2002)
 Mifune / Mifunes sidste sang / Mifune's Last Song (1999)
-R (2010)
 Northwest (2013)
 Queen of Hearts (2019)
 Holiday (2018)
@@ -450,7 +449,7 @@ Gods / Bogowie (2014)
 In Darkness (2011)
 Aftermath (2012)
 Teddy Bear (1981)
-Vabank (1981)
+Vabank (1981) [tt0083271]
 The Deluge (1974)
 Suicide Room (2011)
 The Hater (2020)
@@ -467,8 +466,8 @@ Bad Luck (1960)
 = 3
 The Constant Factor (1980)
 A Year of the Quiet Sun (1984)
-Mother of Kings (1987)
-Austeria (1982)
+Mother of Kings (1987) [tt0085916]
+Austeria (1982) [tt0085198]
 
 @ br | Brésil | Amériques | Brazil |
 = 1
@@ -521,14 +520,14 @@ Danzón (1991)
 Red Dawn (1989)
 = 2
 The Golden Cockerel (1964)
-Los Caifanes (1967)
+Los Caifanes (1967) [tt0060201]
 The Castle of Purity (1973)
 Reed: Insurgent Mexico (1973)
 La mujer de Benjamín / Benjamin's Woman (1991)
 Nosotros los pobres / We the Poor (1948)
-Río Escondido (1948)
+Río Escondido (1948) [tt0039793]
 The Pearl (1947)
-Aventurera (1950)
+Aventurera (1950) [tt0041141]
 
 @ ca | Canada | Amériques | Canada |
 = 1

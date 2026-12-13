@@ -16,3 +16,5 @@ jobs:
           node-version: 22
       - name: Films de chaque pays
         run: node scripts/resolve-passeport.mjs
+        env:
+          FULL: 1

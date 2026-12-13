@@ -231,7 +231,7 @@ The Wind That Shakes the Barley (2006)
 Calvary (2014)
 The Quiet Girl (2022)
 The Field (1990)
-The Snapper (1993)
+The Snapper (1993) [tt0108170]
 Intermission (2003)
 Adam & Paul (2004)
 The Magdalene Sisters (2002)
@@ -241,7 +241,7 @@ The Butcher Boy (1997)
 Garage (2007)
 The Crying Game (1992)
 Pilgrim Hill (2013)
-Arracht (2019)
+Arracht (2019) [tt9620986]
 
 @ be | Belgique | Europe | Belgium | Man Bites Dog (1992)
 = 1
@@ -267,9 +267,9 @@ Daughters of Darkness (1971)
 = 3
 Jeanne Dielman, 23 quai du Commerce, 1080 Bruxelles (1975)
 News from Home (1977)
-Je tu il elle (1974)
+Je tu il elle (1974) [tt0071690]
 The Man Who Had His Hair Cut Short (1965)
-Malpertuis (1971)
+Malpertuis (1971) [tt0067386]
 
 @ nl | Pays-Bas | Europe | Netherlands | Turkish Delight (1973)
 = 1
@@ -291,5 +291,4 @@ Beyond Sleep (2016)
 = 3
 Pastorale 1943 (1978)
 Fanfare (1958)
-Glass (1958)
 Rembrandt fecit 1669 (1977)

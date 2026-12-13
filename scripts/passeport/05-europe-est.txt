@@ -49,10 +49,10 @@ Aelita (1924)
 Wings (1966)
 July Rain (1966)
 I Am Twenty (1965)
-Commissar / The Commissar / Komissar (1967)
+Commissar / The Commissar / Komissar (1967) [tt0061876]
 My Friend Ivan Lapshin (1984)
 Khrustalyov, My Car! (1998)
-Trial on the Road / Checkpoint / Proverka na dorogakh (1971)
+Trial on the Road / Checkpoint / Proverka na dorogakh (1971) [tt0067625]
 Days of Eclipse (1988)
 Nostalghia (1983)
 
@@ -67,7 +67,7 @@ Shadows of Forgotten Ancestors (1965)
 Donbass (2018)
 My Thoughts Are Silent (2019)
 = 3
-The Stone Cross (1968)
+The Stone Cross (1968) [tt0347307]
 Arsenal (1929)
 Zvenigora (1928)
 Long Farewells (1971)
@@ -103,7 +103,6 @@ The Color of Pomegranates (1969)
 Hello, It's Me / Barev, yes em (1966)
 = 3
 The Seasons / Seasons of the Year / Tarva yeghanaknere (1975)
-We (1969)
 
 @ ro | Roumanie | Europe | Romania | 4 Months, 3 Weeks and 2 Days (2007)
 = 1
@@ -138,7 +137,6 @@ The World Is Big and Salvation Lurks Around the Corner (2008)
 The Goat Horn (1972)
 Eastern Plays (2009)
 = 3
-Sidetrack (1988)
 The Peach Thief (1964)
 
 @ rs | Serbie | Europe | Serbia;Yugoslavia | Black Cat, White Cat (1998)
@@ -171,7 +169,7 @@ The High Sun (2015)
 The Ninth Circle (1960)
 H-8... (1958)
 One Song a Day Takes Mischief Away (1970)
-Rondo (1966)
+Rondo (1966) [tt0060912]
 Murina (2021)
 = 3
 The Occupation in 26 Pictures (1978)
@@ -200,7 +198,7 @@ Valley of Peace (1956)
 Honeyland (2019)
 Before the Rain (1994)
 = 2
-God Exists, Her Name Is Petrunya (2019)
+God Exists, Her Name Is Petrunya (2019) [tt8054608]
 Shadows (2007)
 
 @ lt | Lituanie | Europe | Lithuania | Summer Survivors (2018)
@@ -231,5 +229,5 @@ Smoke Sauna Sisterhood (2023)
 The Spring / Kevade (1969)
 Dead Mountaineer's Hotel (1979)
 = 3
-Ideal Landscape (1980)
+Ideal Landscape (1980) [tt0080911]
 Georgica (1998)
