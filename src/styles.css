@@ -1966,3 +1966,15 @@ html.is-tv .sg-link.is-lit, html.is-tv .sg-film.is-seen .sg-dot, html.is-tv .sg-
 .pp-tier-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), transparent); }
 .pp-tier-lead { margin: 8px 0 22px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.5); }
 .pp-grid { margin-top: 6px; }
+/* Cinémathèque : barre pour sauter d'un intertitre à l'autre, et grandes listes fluides */
+.pp-jump {
+  position: sticky; top: 76px; z-index: 5; display: flex; justify-content: center; gap: 8px; width: max-content; max-width: calc(100% - 2 * var(--pad));
+  margin: 6px auto 0; padding: 6px; border-radius: 999px; background: rgba(12, 12, 16, 0.72); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.pp-jump button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: rgba(255, 255, 255, 0.7); transition: background 0.2s, color 0.2s; }
+.pp-jump button em { font-style: normal; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, 0.45); }
+.pp-jump button:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.pp-jump button.is-on { color: #fff; background: color-mix(in srgb, var(--accent) 85%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+.pp-jump button.is-on em { color: rgba(255, 255, 255, 0.85); }
+.pp-cell { content-visibility: auto; contain-intrinsic-size: auto 160px; }

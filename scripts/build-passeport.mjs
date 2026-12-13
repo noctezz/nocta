@@ -1,11 +1,11 @@
-// Passeport : génère src/lib/passeport.json à partir des listes (scripts/passeport/*.txt)
+// Passeport : génère src/lib/cinematheque.json à partir des listes (scripts/passeport/*.txt)
 // et des identifiants vérifiés (scripts/passeport/ids.tsv). Copie aussi les drapeaux utilisés
 // depuis le paquet flag-icons (MIT) : node scripts/build-passeport.mjs <dossier flags/4x3>
 import { readFileSync, readdirSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 
 const dir = new URL('./passeport/', import.meta.url);
 const ids = new Map(readFileSync(new URL('ids.tsv', dir), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')));
-const MAX = 100;
+
 const countries = new Map();
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()) {
   let c = null; let tier = 1;
@@ -34,14 +34,12 @@ for (const c of countries.values()) {
   for (const t of c.tiers) for (let i = t.length - 1; i >= 0; i--) {
     if (seen.has(t[i][0])) t.splice(i, 1); else seen.add(t[i][0]);
   }
-  // Au-delà de 100 films, on retire la fin du palier le plus fourni
-  while (c.tiers.reduce((n, t) => n + t.length, 0) > MAX) c.tiers.reduce((a, b) => (b.length > a.length ? b : a)).pop();
   const all = c.tiers.flat();
   const heroId = ids.get(c.hero) || all.find((f) => `${f[1]} (${f[2]})` === c.hero)?.[0] || all[0]?.[0];
   if (!all.length) continue;
   out.push({ code: c.code, name: c.name, region: c.region, hero: heroId, tiers: c.tiers });
 }
-writeFileSync(new URL('../src/lib/passeport.json', import.meta.url), JSON.stringify(out));
+writeFileSync(new URL('../src/lib/cinematheque.json', import.meta.url), JSON.stringify(out));
 console.log(`${out.length} pays, ${out.reduce((n, c) => n + c.tiers.flat().length, 0)} films`);
 
 const flags = process.argv[2];

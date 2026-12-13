@@ -8,7 +8,7 @@ import { RatePrompt } from './components/RatePrompt';
 import { JournalUndo } from './components/JournalUndo';
 // La Machine à remonter le temps (three.js, lourde) n'est chargée qu'à l'ouverture
 const CinemaIntro = lazy(() => import('./components/CinemaIntro').then((m) => ({ default: m.CinemaIntro })));
-const Passeport = lazy(() => import('./pages/Passeport').then((m) => ({ default: m.Passeport })));
+const Cinematheque = lazy(() => import('./pages/Cinematheque').then((m) => ({ default: m.Cinematheque })));
 const TimeMachine = lazy(() => import('./pages/TimeMachine').then((m) => ({ default: m.TimeMachine })));
 import { AnimatePresence, motion } from 'framer-motion';
 import { Intro } from './components/Intro';
@@ -174,7 +174,7 @@ export default function App() {
               {page === 'catalogs' && <Catalogs />}
               {page === 'sagas' && <Sagas />}
               {page === 'cesoir' && <CeSoir />}
-              {page === 'passeport' && <Suspense fallback={null}><Passeport /></Suspense>}
+              {page === 'cinematheque' && <Suspense fallback={null}><Cinematheque /></Suspense>}
               {page === 'planches' && <Planches />}
               {page === 'journal' && <Journal />}
               {page === 'timemachine' && <Suspense fallback={null}><TimeMachine /></Suspense>}

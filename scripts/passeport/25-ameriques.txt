@@ -15,7 +15,6 @@ Ararat (2002)
 Take This Waltz (2011)
 Women Talking (2022)
 Indian Horse (2017)
-Les Bons Débarras (1980)
 = 2
 The Apprenticeship of Duddy Kravitz (1974)
 Night Zoo (1987)
@@ -44,7 +43,6 @@ Viking (2022)
 Blackberry (2023)
 Humanist Vampire Seeking Consenting Suicidal Person (2023)
 = 3
-Neighbours (1952)
 Lonely Boy (1962)
 La Région Centrale (1971)
 A Married Couple (1969)
@@ -107,7 +105,6 @@ Tatuagem (2013)
 Elena (2012)
 Casa Grande (2014)
 Cinema, Aspirins and Vultures (2005)
-Lúcio Flávio, the Passenger of Agony (1977)
 O Homem que Copiava (2003)
 Trash (2014)
 Marte Um (2022)
@@ -141,22 +138,16 @@ Era o Hotel Cambridge (2016)
 
 @ ar | Argentine | Amériques | Argentina |
 = 1
-El Abrazo Partido (2004)
 Lost Embrace (2004)
 Family Law (2006)
-The Motive (2013)
 Paulina (2015)
-The Snatch Thief (2010)
 Familia Sumergida (2018)
 Puan (2023)
 = 2
 The House of the Angel (1957)
-The Fall (1959)
 Hand in the Trap (1961)
-Summer Skin (1961)
 Camila (1984)
 Funny Dirty Little War (1983)
-Sur (1988)
 Las Acacias (2011)
 Historias extraordinarias (2008)
 El Estudiante (2011)
@@ -170,7 +161,6 @@ Los Labios (2010)
 
 @ cl | Chili | Amériques | Chile |
 = 1
-Spider (2019)
 Jackie (2016)
 El Conde (2023)
 Young & Wild (2012)
@@ -184,9 +174,7 @@ The Cordillera of Dreams (2019)
 The Mole Agent (2020)
 The Settlers (2023)
 = 3
-Time to Die (1985)
 City of the Pirates (1983)
-The Shipwrecked (1994)
 
 @ co | Colombie | Amériques | Colombia |
 = 1
@@ -212,7 +200,6 @@ Chico & Rita (2010)
 Adorable Lies (1991)
 Hello Hemingway (1990)
 Clandestinos (1987)
-The Survivors (1979)
 Suite Habana (2003)
 Madagascar (1994)
 = 3
@@ -229,7 +216,6 @@ Retablo (2017)
 @ ve | Venezuela | Amériques | Venezuela |
 = 2
 Araya (1959)
-Brother (2010)
 
 @ uy | Uruguay | Amériques | Uruguay |
 = 1

@@ -1,11 +1,11 @@
 // Cinémathèque : note Letterboxd de chaque film (garde-fou de qualité, 3,5/5 minimum).
-// Lit src/lib/passeport.json, retrouve la page Letterboxd par l'identifiant IMDb
+// Lit src/lib/cinematheque.json, retrouve la page Letterboxd par l'identifiant IMDb
 // (letterboxd.com/imdb/ttXXXX/) et lit la note moyenne, le nombre de notes et le réalisateur.
 // Sortie : « LB\t<id>\t<note>\t<nb notes>\t<réalisateur>\t<titre> », puis la liste des films sous le seuil.
 import { readFileSync } from 'node:fs';
 
 const MIN = 3.5;
-const data = JSON.parse(readFileSync(new URL('../src/lib/passeport.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../src/lib/cinematheque.json', import.meta.url), 'utf8'));
 let films = [];
 for (const c of data) c.tiers.forEach((t, i) => t.forEach(([id, title, year]) => films.push({ id, title, year, code: c.code, tier: i + 1 })));
 if (process.env.ONLY) films = films.filter((f) => process.env.ONLY.split(',').includes(f.code));

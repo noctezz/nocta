@@ -3,7 +3,7 @@ name: Cinémathèque · notes Letterboxd
 on:
   push:
     branches: ['claude/**']
-    paths: ['src/lib/passeport.json', 'scripts/letterboxd-cinematheque.mjs', '.github/workflows/cinematheque-letterboxd.yml']
+    paths: ['src/lib/cinematheque.json', 'scripts/letterboxd-cinematheque.mjs', '.github/workflows/cinematheque-letterboxd.yml']
   workflow_dispatch:
 
 jobs:
@@ -18,4 +18,4 @@ jobs:
       - name: Notes Letterboxd
         run: node scripts/letterboxd-cinematheque.mjs
         env:
-          ONLY: fr,jp
+          WORKERS: 6
