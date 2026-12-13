@@ -1,0 +1,21 @@
+name: Cinémathèque · notes Letterboxd
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['src/lib/passeport.json', 'scripts/letterboxd-cinematheque.mjs', '.github/workflows/cinematheque-letterboxd.yml']
+  workflow_dispatch:
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Notes Letterboxd
+        run: node scripts/letterboxd-cinematheque.mjs
+        env:
+          ONLY: fr,jp
