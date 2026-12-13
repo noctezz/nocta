@@ -93,9 +93,11 @@ async function candidates(f) {
 }
 
 async function resolve(f) {
-  const cands = (await candidates(f)).map((c) => ({ ...c, s: simOf(f.title, c.name) }))
+  const raw = await candidates(f);
+  const cands = raw.map((c) => ({ ...c, s: simOf(f.title, c.name) }))
     .filter((c) => c.year && Math.abs(c.year - f.year) <= (c.loose ? 4 : 1) && c.s >= 0.5)
     .sort((a, b) => b.s - a.s).slice(0, 5);
+  if (!cands.length) console.log(`CANDS\t${f.key}\t${raw.slice(0, 8).map((c) => `${c.id}:${c.name}:${c.year}`).join(' | ')}`);
   let pick = null; let score = -1;
   for (const c of cands) {
     const meta = (await get(`https://v3-cinemeta.strem.io/meta/movie/${c.id}.json`))?.meta;
