@@ -26,7 +26,7 @@ export default defineConfig({
     emptyOutDir: true,
     target: TV ? ['chrome69', 'es2019'] : 'chrome120',
     cssTarget: TV ? 'chrome69' : 'chrome120',
-    // PC : trois pages, NOCTA (index.html), NOCTA Mini (mini.html) et Vesper (vesper.html) ; la TV n'a que NOCTA
-    rollupOptions: { input: VESPER_TV ? 'vesper.html' : TV ? 'index.html' : { main: 'index.html', mini: 'mini.html', vesper: 'vesper.html' } },
+    // PC : quatre pages, NOCTA (index.html), NOCTA Mini (mini.html), Vesper (vesper.html) et KinoteK (kinotek.html) ; la TV n'a que NOCTA
+    rollupOptions: { input: VESPER_TV ? 'vesper.html' : TV ? 'index.html' : { main: 'index.html', mini: 'mini.html', vesper: 'vesper.html', kinotek: 'kinotek.html' } },
   },
 });
