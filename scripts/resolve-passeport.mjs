@@ -79,11 +79,14 @@ async function candidates(f) {
     const ents = (await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qs.join('|')}&props=claims|labels|aliases&languages=en|fr&format=json`))?.entities || {};
     for (const e of Object.values(ents)) {
       const imdb = e.claims?.P345?.[0]?.mainsnak?.datavalue?.value;
-      if (!/^tt\d+$/.test(imdb || '') || out.has(imdb)) continue;
+      if (!/^tt\d+$/.test(imdb || '')) continue;
       const years = (e.claims?.P577 || []).map((c) => parseInt(String(c.mainsnak?.datavalue?.value?.time || '').slice(1, 5), 10)).filter(Boolean);
       const names = [e.labels?.en?.value, e.labels?.fr?.value, ...(e.aliases?.en || []).map((a) => a.value)].filter(Boolean);
       const name = names.sort((a, b) => simOf(t, b) - simOf(t, a))[0] || t;
-      out.set(imdb, { id: imdb, name, year: years.length ? Math.min(...years) : 0, movie: true });
+      const prev = out.get(imdb);
+      const year = years.length ? Math.min(...years) : prev?.year || 0;
+      // Même film déjà proposé sous un autre titre (titre anglais) : on garde le nom le plus proche
+      if (!prev || simOf(f.title, name) > simOf(f.title, prev.name)) out.set(imdb, { id: imdb, name, year, movie: true });
     }
   }
   return [...out.values()];
