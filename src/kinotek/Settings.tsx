@@ -4,6 +4,7 @@ import { configureUrlOf, getAddonCatalog, installAddon, type AddonCategory, type
 import { useStore } from '../lib/store';
 import { errMsg } from '../lib/playback';
 import { useUpdateState } from '../components/UpdateBanner';
+import { useScrollLock } from './scrollLock';
 import type { InstalledAddon } from '../lib/types';
 
 type Tab = 'addons' | 'settings';
@@ -11,6 +12,7 @@ type Tab = 'addons' | 'settings';
 /** La roue crantée : addons et réglages, dans un panneau de verre qui glisse depuis la droite */
 export function Settings({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('addons');
+  useScrollLock();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

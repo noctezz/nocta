@@ -6,6 +6,7 @@ import type { Meta, MetaPreview } from '../lib/types';
 import { backdrop } from './Library';
 import { playFilm, resumeFilm } from './play';
 import { frenchFirst } from './lang';
+import { useScrollLock } from './scrollLock';
 
 const clock = (s: number) => {
   const m = Math.floor(s / 60);
@@ -22,6 +23,9 @@ export function FilmSheet({ item, onClose }: { item: MetaPreview; onClose: () =>
   const seen = !!profile?.watched?.[item.id];
   const prog = profile?.progress?.[item.id];
   const canResume = !!prog && prog.position > 60 && (!prog.duration || prog.position < prog.duration * 0.95);
+
+  // La page derrière ne défile pas tant que la fiche est ouverte
+  useScrollLock();
 
   useEffect(() => {
     let alive = true;

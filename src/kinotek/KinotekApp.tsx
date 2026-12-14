@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from '../lib/store';
 import { fetchManifest, installAddon } from '../lib/addons';
@@ -8,7 +8,7 @@ import { MpvBridge } from '../components/MpvBridge';
 import { Player } from '../components/Player';
 import { useUpdateState } from '../components/UpdateBanner';
 import type { MetaPreview } from '../lib/types';
-import { Library, REGIONS, backToHome, goRegion, resetHome, useNav } from './Library';
+import { Library, REGIONS, backToHome, goRegion, openCountry, resetHome, useNav } from './Library';
 import { FilmSheet } from './Film';
 import { Settings } from './Settings';
 import { playFilm } from './play';
@@ -74,23 +74,49 @@ export function KinotekApp() {
 
   useEffect(() => { if (player) useBusy.getState().set(null, null); }, [player]);
 
-  // Bouton « Précédent » de la souris (et touche Retour du clavier) : ferme ce qui est ouvert,
-  // ou revient à l'accueil depuis un pays
+  // Boutons « Précédent » et « Suivant » de la souris (et touches du clavier), comme dans un
+  // navigateur : Précédent ferme ce qui est ouvert ou revient à l'accueil ; Suivant refait ce que
+  // Précédent a défait (rouvre le pays ou la fiche). Une nouvelle navigation efface « Suivant ».
+  const code = useNav((s) => s.code);
+  const ahead = useRef<({ kind: 'film'; film: MetaPreview } | { kind: 'country'; code: string } | { kind: 'settings' })[]>([]);
+  const byHistory = useRef(false);
+  useEffect(() => {
+    if (byHistory.current) { byHistory.current = false; return; }
+    if (film || code || settings) ahead.current = [];
+  }, [film, code, settings]);
+
   useEffect(() => {
     const back = () => {
       if (useStore.getState().player) return;
-      if (settings) setSettings(false);
-      else if (film) setFilm(null);
-      else backToHome();
+      byHistory.current = true;
+      if (settings) { setSettings(false); ahead.current.push({ kind: 'settings' }); }
+      else if (film) { ahead.current.push({ kind: 'film', film }); setFilm(null); }
+      else if (code) { ahead.current.push({ kind: 'country', code }); backToHome(); }
+      else byHistory.current = false;
     };
-    const onMouse = (e: MouseEvent) => { if (e.button === 3) { e.preventDefault(); back(); } };
+    const forward = () => {
+      if (useStore.getState().player) return;
+      const step = ahead.current.pop();
+      if (!step) return;
+      byHistory.current = true;
+      if (step.kind === 'settings') setSettings(true);
+      else if (step.kind === 'film') setFilm(step.film);
+      else openCountry(step.code);
+    };
+    const onMouse = (e: MouseEvent) => {
+      if (e.button === 3) { e.preventDefault(); back(); }
+      if (e.button === 4) { e.preventDefault(); forward(); }
+    };
     const block = (e: MouseEvent) => { if (e.button === 3 || e.button === 4) e.preventDefault(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'BrowserBack') { e.preventDefault(); back(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'BrowserBack') { e.preventDefault(); back(); }
+      if (e.key === 'BrowserForward') { e.preventDefault(); forward(); }
+    };
     window.addEventListener('mouseup', onMouse);
     window.addEventListener('mousedown', block);
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('mouseup', onMouse); window.removeEventListener('mousedown', block); window.removeEventListener('keydown', onKey); };
-  }, [settings, film]);
+  }, [settings, film, code]);
 
   return (
     <div className="kt-app">

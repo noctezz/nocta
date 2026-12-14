@@ -24,7 +24,7 @@ const regionId = (r: string) => `kt-region-${r.normalize('NFD').replace(/[̀-ͯ]
 
 /** Pays ouvert, et position de l'accueil (retrouvée en revenant d'un pays) */
 export const useNav = create<{ code: string | null; homeY: number; region: string }>(() => ({ code: null, homeY: 0, region: REGIONS[0] }));
-const openCountry = (code: string) => {
+export const openCountry = (code: string) => {
   useNav.setState({ code, homeY: window.scrollY });
   window.scrollTo({ top: 0 });
 };

@@ -34,6 +34,10 @@ html.kinotek ::-webkit-scrollbar { width: 10px; height: 0; }
 html.kinotek ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 10px; border: 3px solid #000; }
 html.kinotek ::-webkit-scrollbar-track { background: transparent; }
 :where(html.kinotek) button { font-family: inherit; color: inherit; }
+/* Fiche ou réglages ouverts : la page derrière ne bouge plus (la barre de défilement garde sa place) */
+html.kinotek { scrollbar-gutter: stable; }
+html.kinotek.kt-locked, html.kinotek.kt-locked body { overflow: hidden; }
+.kt-sheet, .kt-drawer-body { overscroll-behavior: contain; }
 
 .kt-app { position: relative; min-height: 100vh; }
 
