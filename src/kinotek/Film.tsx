@@ -5,6 +5,7 @@ import { useProfile, useStore } from '../lib/store';
 import type { Meta, MetaPreview } from '../lib/types';
 import { backdrop } from './Library';
 import { playFilm, resumeFilm } from './play';
+import { frenchFirst } from './lang';
 
 const clock = (s: number) => {
   const m = Math.floor(s / 60);
@@ -75,7 +76,7 @@ export function FilmSheet({ item, onClose }: { item: MetaPreview; onClose: () =>
               {seen ? 'Vu' : 'Marquer comme vu'}
             </button>
           </div>
-          <p className="kt-note">VO · sous-titres français</p>
+          <p className="kt-note">{frenchFirst(item.id) ? 'Version originale' : 'VO · sous-titres français'}</p>
         </div>
       </motion.article>
     </motion.div>

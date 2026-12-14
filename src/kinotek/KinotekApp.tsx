@@ -8,7 +8,7 @@ import { MpvBridge } from '../components/MpvBridge';
 import { Player } from '../components/Player';
 import { useUpdateState } from '../components/UpdateBanner';
 import type { MetaPreview } from '../lib/types';
-import { Library, Ambient } from './Library';
+import { Library, REGIONS, backToHome, goRegion, resetHome, useNav } from './Library';
 import { FilmSheet } from './Film';
 import { Settings } from './Settings';
 import { playFilm } from './play';
@@ -22,7 +22,6 @@ export function KinotekApp() {
   const storeDetail = useStore((s) => s.detail);
   const [film, setFilm] = useState<MetaPreview | null>(null);
   const [settings, setSettings] = useState(false);
-  const [home, setHome] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
   // En-tête en verre dès qu'on fait défiler
@@ -74,13 +73,29 @@ export function KinotekApp() {
 
   useEffect(() => { if (player) useBusy.getState().set(null, null); }, [player]);
 
+  // Bouton « Précédent » de la souris (et touche Retour du clavier) : ferme ce qui est ouvert,
+  // ou revient à l'accueil depuis un pays
+  useEffect(() => {
+    const back = () => {
+      if (useStore.getState().player) return;
+      if (settings) setSettings(false);
+      else if (film) setFilm(null);
+      else backToHome();
+    };
+    const onMouse = (e: MouseEvent) => { if (e.button === 3) { e.preventDefault(); back(); } };
+    const block = (e: MouseEvent) => { if (e.button === 3 || e.button === 4) e.preventDefault(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'BrowserBack') { e.preventDefault(); back(); } };
+    window.addEventListener('mouseup', onMouse);
+    window.addEventListener('mousedown', block);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('mouseup', onMouse); window.removeEventListener('mousedown', block); window.removeEventListener('keydown', onKey); };
+  }, [settings, film]);
+
   return (
     <div className="kt-app">
-      <Ambient />
       <header className={`kt-top ${scrolled ? 'is-solid' : ''}`}>
-        <button className="kt-logo" onClick={() => { setFilm(null); setHome((n) => n + 1); }} aria-label="Accueil">
-          <span className="kt-k">K</span>INOTE<span className="kt-k">K</span>
-        </button>
+        <button className="kt-logo" onClick={() => { setFilm(null); resetHome(); }} aria-label="Accueil">KINOTEK</button>
+        <Regions />
         <button className="kt-gear" onClick={() => setSettings(true)} aria-label="Réglages">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
             <circle cx="12" cy="12" r="3" />
@@ -89,7 +104,7 @@ export function KinotekApp() {
         </button>
       </header>
 
-      <Library key={home} onOpen={setFilm} />
+      <Library onOpen={setFilm} />
 
       <AnimatePresence>{film && <FilmSheet key={film.id} item={film} onClose={() => setFilm(null)} />}</AnimatePresence>
       <AnimatePresence>{settings && <Settings key="settings" onClose={() => setSettings(false)} />}</AnimatePresence>
@@ -100,6 +115,20 @@ export function KinotekApp() {
       {!player && <UpdateNote />}
       <Toasts />
     </div>
+  );
+}
+
+/** Les continents, discrets, en haut de l'accueil */
+function Regions() {
+  const code = useNav((s) => s.code);
+  const region = useNav((s) => s.region);
+  if (code) return <span className="kt-regions" />;
+  return (
+    <nav className="kt-regions">
+      {REGIONS.map((r) => (
+        <button key={r} className={region === r ? 'is-on' : ''} onClick={() => goRegion(r)}>{r}</button>
+      ))}
+    </nav>
   );
 }
 
