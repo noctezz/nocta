@@ -13,7 +13,7 @@ import { errMsg, resolveStream, streamToDesc } from '../lib/playback';
 import { filterSources } from '../lib/sourcePolicy';
 import { useStore } from '../lib/store';
 import { useBusy } from '../lib/ui';
-import type { MetaPreview, ProgressEntry, Stream } from '../lib/types';
+import type { MetaPreview, ProgressEntry, Stream, StreamDesc } from '../lib/types';
 
 type SubtitleTrack = Awaited<ReturnType<typeof getSubtitles>>[number];
 import { audioOf, frenchFirst, isFrench, originalLangs } from './lang';
@@ -22,8 +22,8 @@ const VERIFY_MAX = 6;
 const VERIFY_MS = 35000;
 /** Sources dont on vérifie la synchronisation des sous-titres (chacune prend quelques secondes) */
 const SYNC_SOURCES = 3;
-/** Sous-titres essayés par source : les mêmes que le lecteur (les 5 premiers) */
-const SYNC_SUBS = 5;
+/** Sous-titres français essayés par source (ceux faits pour ce fichier d'abord) */
+const SYNC_SUBS = 8;
 
 /** Sources déjà essayées pour un film (pour « Essayer une autre source ») */
 const tried = new Map<string, Set<string>>();
@@ -49,19 +49,34 @@ function verdict(info: LangInfo | null, codes: string[], videoId: string): Verdi
   return { ok: !lacksFrSubs(info, videoId), french: false, needSync: true };
 }
 
+type Sub = SubtitleTrack;
+const isFrSub = (x: Sub) => /^(fr|fre|fra)/i.test(x.lang);
+
+/** Sous-titres français pour un fichier précis (nom et taille : ceux faits pour lui d'abord) */
+async function frSubsFor(metaId: string, s: Stream | StreamDesc, fallback: Sub[]): Promise<Sub[]> {
+  const filename = 'behaviorHints' in s ? s.behaviorHints?.filename : (s as StreamDesc).filename;
+  const videoSize = 'behaviorHints' in s ? s.behaviorHints?.videoSize : undefined;
+  if (!filename && !videoSize) return fallback;
+  const list = (await getSubtitles(useStore.getState().addons, 'movie', metaId, { filename, videoSize }).catch(() => [])).filter(isFrSub);
+  // Ceux pour ce fichier, puis les autres (sans doublon)
+  const seen = new Set(list.map((x) => x.url));
+  return [...list, ...fallback.filter((x) => !seen.has(x.url))];
+}
+
 /**
- * Un sous-titre français se cale-t-il sur ce fichier ? Les mêmes sous-titres et le même ordre que le
- * lecteur : le résultat (gardé en mémoire par l'appli) sera réutilisé tel quel à la lecture.
+ * Cherche un sous-titre français qui se cale sur ce fichier. Renvoie la liste à donner au lecteur,
+ * le sous-titre validé en tête (son résultat, gardé en mémoire par l'appli, est réutilisé tel quel),
+ * ou null si aucun ne se cale.
  */
-async function subsSynced(src: string, subs: SubtitleTrack[], signal: { cancelled: boolean }): Promise<boolean> {
+async function syncedSubs(src: string, subs: Sub[], signal: { cancelled: boolean }): Promise<Sub[] | null> {
   const sync = window.nocta?.player?.subsync;
-  if (!sync) return true;
+  if (!sync) return subs;
   for (const s of subs.slice(0, SYNC_SUBS)) {
     const r = await sync({ src, url: s.url, duration: 0 }).catch(() => null);
-    if (signal.cancelled) return false;
-    if (r?.status === 'synced' || r?.status === 'ok') return true;
+    if (signal.cancelled) return null;
+    if (r?.status === 'synced' || r?.status === 'ok') return [s, ...subs.filter((x) => x !== s)];
   }
-  return false;
+  return null;
 }
 
 /** Prépare le lecteur pour la langue choisie (piste audio et sous-titres) */
@@ -102,6 +117,7 @@ export async function playFilm(meta: MetaPreview, startAt?: number, skipTried = 
 
     let chosen: Stream | null = null;
     let chosenSrc: string | null = null;
+    let chosenSubs: Sub[] | undefined;
     let french = frenchFirst(meta.id);
     let fallback: { s: Stream; french: boolean } | null = null;
     const unsure: Stream[] = [];
@@ -127,8 +143,9 @@ export async function playFilm(meta: MetaPreview, startAt?: number, skipTried = 
       try {
         const src = await resolveStream(streamToDesc(candidates[i]), {}, undefined, signal);
         if (signal.cancelled) return;
-        if (await subsSynced(src, frSubs, signal)) { chosen = candidates[i]; chosenSrc = src; french = v.french; break; }
+        const subs = await syncedSubs(src, await frSubsFor(meta.id, candidates[i], frSubs), signal);
         if (signal.cancelled) return;
+        if (subs) { chosen = candidates[i]; chosenSrc = src; chosenSubs = subs; french = v.french; break; }
       } catch { /* source injoignable : la suivante */ }
       if (!fallback) fallback = { s: candidates[i], french: v.french };
     }
@@ -145,14 +162,15 @@ export async function playFilm(meta: MetaPreview, startAt?: number, skipTried = 
     const src = chosenSrc || await resolveStream(desc, {}, undefined, signal);
     if (signal.cancelled) return;
     busy.set({ ...base, status: 'Lancement…' });
-    st.play({ src, title: meta.name, meta, type: 'movie', videoId: meta.id, stream: desc, startAt, alang: alangOf(codes, french) });
+    st.play({ src, title: meta.name, meta, type: 'movie', videoId: meta.id, stream: desc, startAt, alang: alangOf(codes, french), subs: french ? undefined : chosenSubs });
   } catch (e) {
     if (!signal.cancelled) st.toast(errMsg(e), 'error');
     busy.set(null, null);
   }
 }
 
-/** Reprend un film là où il s'était arrêté (même source si elle répond encore) */
+/** Reprend un film là où il s'était arrêté : même source si elle répond encore et si un sous-titre
+ *  français se cale dessus ; sinon, une nouvelle source vérifiée, à la même position */
 export async function resumeFilm(entry: ProgressEntry) {
   const st = useStore.getState();
   if (!entry.stream) return playFilm(entry.meta, entry.position);
@@ -162,14 +180,32 @@ export async function resumeFilm(entry: ProgressEntry) {
   setLanguage(entry.meta.id, french);
   const signal = { cancelled: false };
   const busy = useBusy.getState();
-  busy.set({ meta: entry.meta, title: entry.meta.name, status: 'Reprise…' }, signal);
+  const base = { meta: entry.meta, title: entry.meta.name };
+  busy.set({ ...base, status: 'Reprise…' }, signal);
+  let src: string;
   try {
-    const src = await resolveStream(entry.stream, {}, undefined, signal);
-    if (signal.cancelled) return;
-    st.play({ src, title: entry.meta.name, meta: entry.meta, type: 'movie', videoId: entry.meta.id, stream: entry.stream, startAt: entry.position, alang: alangOf(codes, french) });
+    src = await resolveStream(entry.stream, {}, undefined, signal);
   } catch {
     // Lien expiré : une nouvelle source dans la langue originale, à la même position
     busy.set(null, null);
     if (!signal.cancelled) return playFilm(entry.meta, entry.position);
+    return;
   }
+  if (signal.cancelled) return;
+  let subs: Sub[] | undefined;
+  if (!french) {
+    busy.set({ ...base, status: 'Synchronisation des sous-titres…' });
+    await ensureOnlineFrSubs('movie', entry.meta.id);
+    const all = (await getSubtitles(st.addons, 'movie', entry.meta.id).catch(() => [])).filter(isFrSub);
+    const found = all.length ? await syncedSubs(src, await frSubsFor(entry.meta.id, entry.stream, all), signal) : all;
+    if (signal.cancelled) return;
+    if (found === null) {
+      // Aucun sous-titre ne se cale sur ce fichier : une autre source, à la même position
+      busy.set(null, null);
+      if (entry.stream.url) tried.set(entry.meta.id, new Set([...(tried.get(entry.meta.id) || []), entry.stream.url]));
+      return playFilm(entry.meta, entry.position, true);
+    }
+    subs = found;
+  }
+  st.play({ src, title: entry.meta.name, meta: entry.meta, type: 'movie', videoId: entry.meta.id, stream: entry.stream, startAt: entry.position, alang: alangOf(codes, french), subs });
 }
