@@ -41,7 +41,7 @@ export function resetHome() {
 }
 export function goRegion(r: string) {
   const el = document.getElementById(regionId(r));
-  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 118, behavior: 'smooth' });
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' });
 }
 
 export function Library({ onOpen }: { onOpen: (m: MetaPreview) => void }) {
@@ -54,7 +54,12 @@ export function Library({ onOpen }: { onOpen: (m: MetaPreview) => void }) {
   );
 }
 
-// ---------------------------------------------------------------- Accueil
+// ---------------------------------------------------------------- Accueil (façon app Apple TV)
+
+/** Position des rangées (défilement horizontal), retrouvée en revenant d'un pays */
+const rowScroll = new Map<string, number>();
+/** Les pays mis en avant dans le grand bandeau */
+const FEATURED = ['fr', 'jp', 'it', 'kr', 'us', 'ir', 'in', 'se', 'br', 'hk'];
 
 function Home() {
   const groups = useMemo(() => REGIONS.map((r) => ({
@@ -66,13 +71,13 @@ function Home() {
   // Retour d'un pays : on retrouve l'accueil là où on l'avait laissé
   useLayoutEffect(() => { window.scrollTo({ top: useNav.getState().homeY }); }, []);
 
-  // Continent en cours de lecture (souligné dans l'en-tête)
+  // Continent en cours de lecture (allumé dans l'en-tête)
   useEffect(() => {
     const onScroll = () => {
       let cur = REGIONS[0];
       for (const r of REGIONS) {
         const el = document.getElementById(regionId(r));
-        if (el && el.getBoundingClientRect().top < 220) cur = r;
+        if (el && el.getBoundingClientRect().top < 260) cur = r;
       }
       if (useNav.getState().region !== cur) useNav.setState({ region: cur });
     };
@@ -82,33 +87,92 @@ function Home() {
   }, []);
 
   return (
-    <motion.main className="kt-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-      <header className="kt-hero">
-        <h1>Le cinéma du monde.</h1>
-        <p>{COUNTRIES.length} pays · {films(total)}, du plus accessible au plus pointu.</p>
-      </header>
-      {groups.map((g) => (
-        <section key={g.region} id={regionId(g.region)} className="kt-region">
-          <h2>{g.region}<span>{g.list.length} pays</span></h2>
-          <div className="kt-tiles">
-            {g.list.map((c) => <CountryTile key={c.code} c={c} />)}
-          </div>
-        </section>
-      ))}
-      <footer className="kt-foot">KINOTEK</footer>
+    <motion.main className="kt-home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+      <Spotlight total={total} />
+      <div className="kt-rows">
+        {groups.map((g) => <Row key={g.region} region={g.region} list={g.list} />)}
+      </div>
+      <footer className="kt-foot">KinoteK · {COUNTRIES.length} pays · {films(total)}</footer>
     </motion.main>
   );
 }
 
-function CountryTile({ c }: { c: Country }) {
+/** Le grand bandeau : un pays phare à la fois, qui change tout seul */
+function Spotlight({ total }: { total: number }) {
+  const list = useMemo(() => FEATURED.map((c) => COUNTRIES.find((x) => x.code === c)).filter(Boolean) as Country[], []);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % list.length), 7000);
+    return () => clearTimeout(t);
+  }, [i, paused, list.length]);
+  const c = list[i];
+  if (!c) return null;
+  return (
+    <section className="kt-spot" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <AnimatePresence initial={false}>
+        <motion.img key={c.code} className="kt-spot-img" src={backdrop(c.hero)} alt="" draggable={false}
+          initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
+      </AnimatePresence>
+      <span className="kt-spot-shade" />
+      <div className="kt-spot-text">
+        <p className="kt-spot-kicker">Le cinéma du monde · {films(total)}</p>
+        <AnimatePresence mode="wait">
+          <motion.div key={c.code} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.5 }}>
+            <h1>{c.name}</h1>
+            <p className="kt-spot-meta">{c.region} · {films(countOf(c))}</p>
+          </motion.div>
+        </AnimatePresence>
+        <button className="kt-btn-primary" onClick={() => openCountry(c.code)}>Explorer</button>
+      </div>
+      <div className="kt-spot-dots">
+        {list.map((x, k) => <button key={x.code} className={k === i ? 'is-on' : ''} onClick={() => setI(k)} aria-label={x.name} />)}
+      </div>
+    </section>
+  );
+}
+
+/** Une rangée par continent, qu'on fait défiler horizontalement */
+function Row({ region, list }: { region: string; list: Country[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: true });
+  const update = () => {
+    const el = ref.current;
+    if (!el) return;
+    rowScroll.set(region, el.scrollLeft);
+    setEdges({ left: el.scrollLeft > 8, right: el.scrollLeft < el.scrollWidth - el.clientWidth - 8 });
+  };
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollLeft = rowScroll.get(region) || 0;
+    update();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const page = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' });
+  return (
+    <section id={regionId(region)} className="kt-row">
+      <h2>{region}<span>{list.length} pays</span></h2>
+      <div className="kt-row-wrap">
+        {edges.left && <button className="kt-row-arrow is-left" onClick={() => page(-1)} aria-label="Précédents">‹</button>}
+        <div className="kt-row-track" ref={ref} onScroll={update}>
+          {list.map((c) => <CountryCard key={c.code} c={c} />)}
+        </div>
+        {edges.right && <button className="kt-row-arrow is-right" onClick={() => page(1)} aria-label="Suivants">›</button>}
+      </div>
+    </section>
+  );
+}
+
+function CountryCard({ c }: { c: Country }) {
   const [ok, setOk] = useState(true);
   return (
-    <button className="kt-tile" onClick={() => openCountry(c.code)}>
-      <span className="kt-tile-frame">
+    <button className="kt-card" onClick={() => openCountry(c.code)}>
+      <span className="kt-card-frame">
         {ok && <img src={backdrop(c.hero)} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setOk(false)} />}
+        <span className="kt-card-shade" />
+        <span className="kt-card-name">{c.name}</span>
       </span>
-      <span className="kt-tile-name">{c.name}</span>
-      <span className="kt-tile-count">{films(countOf(c))}</span>
+      <span className="kt-card-sub">{films(countOf(c))}</span>
     </button>
   );
 }
@@ -162,11 +226,11 @@ function CountryView({ c, onOpen }: { c: Country; onOpen: (m: MetaPreview) => vo
       <header className="kt-banner">
         {ok && <img className="kt-banner-img" src={backdrop(c.hero)} alt="" draggable={false} onError={() => setOk(false)} />}
         <span className="kt-banner-shade" />
+        <button className="kt-back" onClick={backToHome}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
+          Tous les pays
+        </button>
         <div className="kt-banner-text">
-          <button className="kt-back" onClick={backToHome}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
-            Tous les pays
-          </button>
           <small>{c.region}</small>
           <h1>{c.name}</h1>
           <p>{films(n)}{split ? ', du plus accessible au plus pointu' : ''}</p>

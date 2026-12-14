@@ -94,7 +94,7 @@ export function KinotekApp() {
   return (
     <div className="kt-app">
       <header className={`kt-top ${scrolled ? 'is-solid' : ''}`}>
-        <button className="kt-logo" onClick={() => { setFilm(null); resetHome(); }} aria-label="Accueil">KINOTEK</button>
+        <button className="kt-logo" onClick={() => { setFilm(null); resetHome(); }} aria-label="Accueil">KinoteK</button>
         <Regions />
         <button className="kt-gear" onClick={() => setSettings(true)} aria-label="Réglages">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
