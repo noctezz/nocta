@@ -33,6 +33,11 @@ if (overlay) {
   }, true);
 }
 
+// Ctrl + Q quitte KinoteK, depuis l'appli comme depuis le lecteur
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'q' || e.key === 'Q')) { e.preventDefault(); void window.nocta?.quit?.(); }
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="never">

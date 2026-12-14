@@ -39,6 +39,15 @@ export function Settings({ onClose }: { onClose: () => void }) {
           {tab === 'addons' && <Addons />}
           {tab === 'settings' && <Preferences />}
         </div>
+        {window.nocta?.quit && (
+          <footer className="kt-drawer-foot">
+            <button onClick={() => void window.nocta?.quit()}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M12 3v8" /><path d="M6.4 6.6a8 8 0 1 0 11.2 0" /></svg>
+              Quitter KinoteK
+              <kbd>Ctrl Q</kbd>
+            </button>
+          </footer>
+        )}
       </motion.aside>
     </motion.div>
   );

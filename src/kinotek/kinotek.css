@@ -52,7 +52,8 @@ html.kinotek ::-webkit-scrollbar-track { background: transparent; }
 .kt-regions button { padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--kt-dim); transition: color 0.2s, background 0.25s; }
 .kt-regions button:hover { color: var(--kt-text); }
 .kt-regions button.is-on { color: #000; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
-.kt-gear { justify-self: end; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--kt-dim); background: rgba(118, 118, 128, 0.24); transition: color 0.2s, background 0.2s; }
+.kt-top-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.kt-gear { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--kt-dim); background: rgba(118, 118, 128, 0.24); transition: color 0.2s, background 0.2s; }
 .kt-gear:hover { color: var(--kt-text); background: rgba(118, 118, 128, 0.4); }
 html.kinotek[data-platform='win32'] .kt-top { padding-right: calc(var(--kt-pad) + 130px); }
 
@@ -264,3 +265,35 @@ html.kinotek .overlay-root, html.kinotek .ps, html.kinotek .player { font-family
 html.kinotek .player-btn[title^='Mini-lecteur'], html.kinotek .player-btn[title^='Capture'], html.kinotek .player-btn[title^='Planche'],
 html.kinotek .player-btn[title^='Ambilight'], html.kinotek .player-btn.xr-btn { display: none !important; }
 html.kinotek .ambilight { display: none !important; }
+
+/* ---------- Reprendre (discret, dans l'en-tête) ---------- */
+.kt-resume { position: relative; }
+.kt-resume-btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--kt-text); background: rgba(118, 118, 128, 0.24); transition: background 0.2s, transform 0.25s var(--kt-ease); }
+.kt-resume-btn:hover, .kt-resume-btn.is-on { background: rgba(118, 118, 128, 0.42); }
+.kt-resume-btn:active { transform: scale(0.94); }
+.kt-resume-pop {
+  position: absolute; top: calc(100% + 12px); right: -6px; width: 360px; padding: 10px; border-radius: 18px; transform-origin: top right;
+  background: rgba(36, 36, 40, 0.9); backdrop-filter: blur(34px) saturate(180%); -webkit-backdrop-filter: blur(34px) saturate(180%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.kt-resume-head { padding: 6px 8px 8px; font-size: 13px; font-weight: 600; color: var(--kt-dim); }
+.kt-resume-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.kt-resume-pop li { position: relative; display: flex; align-items: center; border-radius: 12px; transition: background 0.2s; }
+.kt-resume-pop li:hover { background: rgba(255, 255, 255, 0.07); }
+.kt-resume-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px; text-align: left; }
+.kt-resume-thumb { position: relative; flex: none; width: 104px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+.kt-resume-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kt-resume-bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+.kt-resume-bar span { display: block; height: 100%; background: #fff; }
+.kt-resume-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.kt-resume-text strong { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-resume-text small { font-size: 12.5px; color: var(--kt-dim); font-variant-numeric: tabular-nums; }
+.kt-resume-x { flex: none; width: 28px; height: 28px; margin-right: 6px; border-radius: 50%; display: grid; place-items: center; color: var(--kt-dim); opacity: 0; transition: opacity 0.2s, background 0.2s, color 0.2s; }
+.kt-resume-pop li:hover .kt-resume-x { opacity: 1; }
+.kt-resume-x:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Quitter (discret, en bas des réglages) ---------- */
+.kt-drawer-foot { padding: 12px 20px 18px; border-top: 1px solid var(--kt-line); }
+.kt-drawer-foot button { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 500; color: var(--kt-faint); transition: color 0.2s; }
+.kt-drawer-foot button:hover { color: var(--kt-text); }
+.kt-drawer-foot kbd { margin-left: 4px; padding: 2px 6px; border-radius: 5px; font: inherit; font-size: 11px; color: var(--kt-faint); background: rgba(118, 118, 128, 0.2); }
