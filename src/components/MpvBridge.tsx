@@ -63,7 +63,8 @@ export function MpvBridge() {
         next: null,
         extSubs: [],
       });
-      if (r.type && r.videoId) {
+      if (r.subs?.length) p.info({ extSubs: r.subs });
+      else if (r.type && r.videoId) {
         getSubtitles(st().addons, r.type, r.videoId).then((extSubs) => { if (alive()) p.info({ extSubs }); }).catch(() => {});
       }
       // Film : année et réalisateur, pour la légende des planches

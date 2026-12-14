@@ -163,10 +163,18 @@ export async function getStreams(addons: InstalledAddon[], type: string, id: str
 
 export interface SubtitleTrack { id: string; url: string; lang: string; addon: string }
 
-export async function getSubtitles(addons: InstalledAddon[], type: string, id: string): Promise<SubtitleTrack[]> {
+/**
+ * Sous-titres proposés par les addons. Avec le nom et la taille du fichier, OpenSubtitles classe
+ * d'abord ceux faits pour CE fichier (même montage, même découpage) : bien plus faciles à caler.
+ */
+export async function getSubtitles(addons: InstalledAddon[], type: string, id: string, file?: { filename?: string; videoSize?: number }): Promise<SubtitleTrack[]> {
   const targets = addons.filter((a) => supports(a, 'subtitles', type, id));
+  const extra = new URLSearchParams();
+  if (file?.videoSize) extra.set('videoSize', String(file.videoSize));
+  if (file?.filename) extra.set('filename', file.filename);
+  const tail = extra.toString() ? `/${extra.toString()}` : '';
   const results = await Promise.allSettled(
-    targets.map((a) => cachedJson(`${baseOf(a.url)}/subtitles/${encodeURIComponent(type)}/${encodeURIComponent(id)}.json`)),
+    targets.map((a) => cachedJson(`${baseOf(a.url)}/subtitles/${encodeURIComponent(type)}/${encodeURIComponent(id)}${tail}.json`)),
   );
   const out: SubtitleTrack[] = [];
   results.forEach((r, i) => {

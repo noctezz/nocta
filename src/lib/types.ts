@@ -235,4 +235,6 @@ export interface PlayRequest {
   engine?: 'mpv' | 'web';
   /** Pistes audio à choisir en priorité (codes de langue, ex. « jpn,ja ») ; sinon selon les réglages */
   alang?: string;
+  /** Sous-titres déjà vérifiés pour ce fichier (KinoteK), essayés avant ceux des addons */
+  subs?: { id: string; url: string; lang: string; addon: string }[];
 }
